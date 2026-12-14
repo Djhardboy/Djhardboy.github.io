@@ -330,7 +330,7 @@ input{font-size:20px;padding:10px;border-radius:10px;border:0;width:240px;text-a
     function stickVec(s) { if (!s) return null; var dx = s.x - s.bx, dy = s.y - s.by, l = hyp(dx, dy); return { dx: dx, dy: dy, l: l }; }
     return {
       id: 'duel', name: "Duel d'arène", color: '#ff3d7f',
-      desc: 'Affronte des bots dans une arène. Premier à 5 manches !',
+      desc: 'Affronte des bots dans une arène. Premier à 5 manches gagnées !',
       unit: 'Manches gagnées',
       options: function () {
         var wn = DATA.wins.duel || 0, arm = [];
@@ -342,7 +342,7 @@ input{font-size:20px;padding:10px;border-radius:10px;border:0;width:240px;text-a
         ];
       },
       help: 'Pouce gauche : bouger. Pouce droit : viser et tirer (un simple toucher vise tout seul).',
-      start: function (o) { diff = o.diff; mode = o.mode; score = [0, 0]; round = 1; newRound(); state = 'intro'; T = 1.6; banner = 'Manche 1'; firing = false; },
+      start: function (o) { diff = o.diff; mode = o.mode; score = [0, 0]; round = 1; newRound(); state = 'intro'; T = 1.6; banner = 'Manche 1 sur 9'; firing = false; },
       down: function (id, x, y) {
         if (x < E.W / 2) { if (!sticks.mv) sticks.mv = { id: id, bx: x, by: y, x: x, y: y }; }
         else if (!sticks.aim) sticks.aim = { id: id, bx: x, by: y, x: x, y: y };
@@ -367,7 +367,7 @@ input{font-size:20px;padding:10px;border-radius:10px;border:0;width:240px;text-a
               over({ title: win ? 'Victoire !' : 'Défaite', msg: (win ? 'Tu as battu les bots ' : 'Les bots gagnent ') + score[0] + ' à ' + score[1] + '.' + unl, score: score[0], win: win });
               return;
             }
-            round++; newRound(); state = 'intro'; T = 1.3; banner = 'Manche ' + round;
+            round++; newRound(); state = 'intro'; T = 1.3; banner = 'Manche ' + round + ' sur 9';
           }
         }
         var fight = state === 'fight';
@@ -424,7 +424,7 @@ input{font-size:20px;padding:10px;border-radius:10px;border:0;width:240px;text-a
             if (!al[1]) { score[0]++; banner = 'Manche gagnée !'; } else { score[1]++; banner = 'Manche perdue'; }
           }
         }
-        hud((DATA.name || 'Toi') + ' ' + score[0] + ' - ' + score[1] + ' Bots');
+        hud('Manche ' + round + '/9  ·  ' + (DATA.name || 'Toi') + ' ' + score[0] + ' - ' + score[1] + ' Bots');
       },
       draw: function (c) {
         F = fit(AW, AH);
@@ -558,7 +558,7 @@ input{font-size:20px;padding:10px;border-radius:10px;border:0;width:240px;text-a
     return {
       dbg: function () { return { ball: ball, pad: pad, F: F, n: bricks.length, level: level }; },
       id: 'briques', name: 'Casse-briques', color: '#ff9800',
-      desc: 'Glisse le doigt pour bouger la palette. Touche pour lancer la balle.',
+      desc: 'Glisse le doigt pour bouger la palette. Finis les 10 niveaux !',
       unit: 'Points',
       start: function () { F = fit(WW, WH); pad = { x: WW / 2, y: 560, w: 130, h: 14 }; lives = 3; level = 1; score = 0; build(); reset(); },
       down: function (id, x, y) { aim(x, y); launch(); },
@@ -594,8 +594,12 @@ input{font-size:20px;padding:10px;border-radius:10px;border:0;width:240px;text-a
             reset(); break;
           }
         }
-        if (!bricks.length) { level++; score += 100; build(); reset(); }
-        hud('Niveau ' + level + '  ·  Vies ' + lives + '  ·  ' + score + ' pts');
+        if (!bricks.length) {
+          score += 100;
+          if (level >= 10) { over({ title: 'Victoire !', msg: 'Tu as fini les 10 niveaux !', score: score, win: true }); return; }
+          level++; build(); reset();
+        }
+        hud('Niveau ' + level + '/10  ·  Vies ' + lives + '  ·  ' + score + ' pts');
       },
       draw: function (c) {
         F = fit(WW, WH); begin(c, F, '#1b1d2e');
@@ -671,7 +675,7 @@ input{font-size:20px;padding:10px;border-radius:10px;border:0;width:240px;text-a
      5. HOCKEY SUR TABLE
      ========================================================= */
   var Hockey = (function () {
-    var WW = 900, WH = 500, G1 = 170, G2 = 330, slow = 0, back = 0, two = false, ids = {}, tgt2 = null, F, pm, bm, pk, sc, diff, pause, tgt, msg, BS = [330, 520, 760];
+    var WW = 900, WH = 500, G1 = 170, G2 = 330, slow = 0, back = 0, two = false, ids = {}, tgt2 = null, clock = 180, sudden = false, fin = false, F, pm, bm, pk, sc, diff, pause, tgt, msg, BS = [330, 520, 760];
     function resetPuck(toLeft) { pk = { x: WW / 2, y: WH / 2, vx: toLeft ? -120 : 120, vy: rnd(-80, 80), r: 22 }; pm.x = 130; pm.y = WH / 2; bm.x = WW - 130; bm.y = WH / 2; tgt = null; tgt2 = null; ids = {}; }
     function hit(m) {
       var dx = pk.x - m.x, dy = pk.y - m.y, d = hyp(dx, dy), md = m.r + pk.r;
@@ -685,11 +689,11 @@ input{font-size:20px;padding:10px;border-radius:10px;border:0;width:240px;text-a
     return {
       dbg: function () { return { pk: pk, F: F, sc: sc }; },
       id: 'hockey', name: 'Hockey sur table', color: '#29b6f6',
-      desc: 'Contre le bot ou à 2 sur le même iPad. Premier à 7 buts !',
+      desc: 'Contre le bot ou à 2. Partie de 3 minutes ou premier à 7 buts !',
       unit: 'Buts',
       options: function () { return [{ k: 'mode', l: 'Mode', c: [['bot', 'Contre le bot'], ['2j', '2 joueurs (un de chaque côté)']] }, { k: 'diff', l: 'Le bot (si tu joues contre lui)', c: [[0, 'Facile'], [1, 'Moyen'], [2, 'Difficile']] }]; },
       bestKey: function (o) { return 'hockey-' + o.diff; },
-      start: function (o) { F = fit(WW + 40, WH + 40); diff = o.diff; two = o.mode === '2j'; pm = { x: 130, y: WH / 2, vx: 0, vy: 0, r: 36 }; bm = { x: WW - 130, y: WH / 2, vx: 0, vy: 0, r: 36 }; sc = [0, 0]; pause = 1; msg = 'Premier à 7 !'; resetPuck(Math.random() < 0.5); },
+      start: function (o) { F = fit(WW + 40, WH + 40); diff = o.diff; two = o.mode === '2j'; clock = 180; sudden = false; fin = false; pm = { x: 130, y: WH / 2, vx: 0, vy: 0, r: 36 }; bm = { x: WW - 130, y: WH / 2, vx: 0, vy: 0, r: 36 }; sc = [0, 0]; pause = 1; msg = 'Premier à 7 !'; resetPuck(Math.random() < 0.5); },
       down: function (id, x, y) {
         var w = toW(F, x, y), p = { x: w.x - 20, y: w.y - 20 };
         ids[id] = two && p.x > WW / 2 ? 'R' : 'L';
@@ -703,9 +707,17 @@ input{font-size:20px;padding:10px;border-radius:10px;border:0;width:240px;text-a
       update: function (dt) {
         if (pause > 0) {
           pause -= dt;
-          if (pause <= 0 && two && (sc[0] >= 7 || sc[1] >= 7)) { over({ title: (sc[0] >= 7 ? 'Joueur 1' : 'Joueur 2') + ' gagne !', msg: 'Pointage final : ' + sc[0] + ' à ' + sc[1] + '. Revanche ?' }); return; }
-          if (pause <= 0 && (sc[0] >= 7 || sc[1] >= 7)) { var w = sc[0] >= 7; over({ title: w ? 'Victoire !' : 'Défaite', msg: 'Pointage final : ' + sc[0] + ' à ' + sc[1] + '.', score: sc[0], win: w }); }
+          if (pause <= 0 && two && (sc[0] >= 7 || sc[1] >= 7 || fin)) { over({ title: (sc[0] > sc[1] ? 'Joueur 1' : 'Joueur 2') + ' gagne !', msg: 'Pointage final : ' + sc[0] + ' à ' + sc[1] + '. Revanche ?' }); return; }
+          if (pause <= 0 && (sc[0] >= 7 || sc[1] >= 7 || fin)) { var w = sc[0] > sc[1]; over({ title: w ? 'Victoire !' : 'Défaite', msg: 'Pointage final : ' + sc[0] + ' à ' + sc[1] + '.', score: sc[0], win: w }); }
           return;
+        }
+        if (!sudden) {
+          clock -= dt;
+          if (clock <= 0) {
+            clock = 0;
+            if (sc[0] !== sc[1]) { fin = true; msg = 'Fin du temps !'; pause = 1.5; return; }
+            sudden = true; msg = 'Égalité ! Prochain but gagne !'; pause = 1.8; resetPuck(Math.random() < 0.5); return;
+          }
         }
         var ox = pm.x, oy = pm.y, i;
         if (tgt) { pm.x = clamp(tgt.x, pm.r, WW / 2 - pm.r); pm.y = clamp(tgt.y, pm.r, WH - pm.r); }
@@ -734,15 +746,16 @@ input{font-size:20px;padding:10px;border-radius:10px;border:0;width:240px;text-a
           var inG = pk.y > G1 && pk.y < G2;
           if (pk.x < pk.r && !inG) { pk.x = pk.r; pk.vx = Math.abs(pk.vx) * 0.9; }
           if (pk.x > WW - pk.r && !inG) { pk.x = WW - pk.r; pk.vx = -Math.abs(pk.vx) * 0.9; }
-          if (pk.x < -pk.r) { sc[1]++; msg = 'But du bot !'; pause = 1.2; resetPuck(true); return; }
-          if (pk.x > WW + pk.r) { sc[0]++; msg = 'BUT !'; pause = 1.2; resetPuck(false); return; }
+          if (pk.x < -pk.r) { sc[1]++; if (sudden) fin = true; msg = two ? 'But du joueur 2 !' : 'But du bot !'; pause = 1.2; resetPuck(true); return; }
+          if (pk.x > WW + pk.r) { sc[0]++; if (sudden) fin = true; msg = two ? 'But du joueur 1 !' : 'BUT !'; pause = 1.2; resetPuck(false); return; }
           hit(pm); hit(bm);
           pk.y = clamp(pk.y, pk.r, WH - pk.r);
           if (!(pk.y > G1 && pk.y < G2)) pk.x = clamp(pk.x, pk.r, WW - pk.r);
         }
         var f = Math.pow(0.8, dt); pk.vx *= f; pk.vy *= f;
         if (hyp(pk.vx, pk.vy) < 40) { slow += dt; if (!two && slow > 0.7 && pk.x > WW / 2 && back <= 0) back = 1; if (slow > 1.5) { slow = 0; pk.vx = (pk.x < WW / 2 ? 1 : -1) * 220; pk.vy = rnd(-120, 120); } } else slow = 0;
-        hud(two ? 'Joueur 1  ' + sc[0] + ' - ' + sc[1] + '  Joueur 2' : (DATA.name || 'Toi') + ' ' + sc[0] + ' - ' + sc[1] + ' Bot');
+        var mm = Math.floor(Math.ceil(clock) / 60), ss2 = Math.ceil(clock) % 60, tm = sudden ? 'Prolongation' : mm + ':' + (ss2 < 10 ? '0' : '') + ss2;
+        hud(tm + '  ·  ' + (two ? 'Joueur 1  ' + sc[0] + ' - ' + sc[1] + '  Joueur 2' : (DATA.name || 'Toi') + ' ' + sc[0] + ' - ' + sc[1] + ' Bot'));
       },
       draw: function (c) {
         F = fit(WW + 40, WH + 40);
@@ -762,6 +775,7 @@ input{font-size:20px;padding:10px;border-radius:10px;border:0;width:240px;text-a
           c.save(); c.translate(WW - 60, WH / 2); c.rotate(-PI / 2); txt(c, 'Joueur 2', 0, 0, 26, 'rgba(0,0,0,0.2)'); c.restore();
         }
         txt(c, sc[0] + '', WW / 2 - 60, 40, 40, 'rgba(0,0,0,0.25)'); txt(c, sc[1] + '', WW / 2 + 60, 40, 40, 'rgba(0,0,0,0.25)');
+        var cs2 = Math.ceil(clock); txt(c, sudden ? 'Prochain but gagne' : Math.floor(cs2 / 60) + ':' + (cs2 % 60 < 10 ? '0' : '') + cs2 % 60, WW / 2, WH - 30, 28, clock < 30 && !sudden ? 'rgba(229,57,53,0.7)' : 'rgba(0,0,0,0.3)');
         if (pause > 0) txt(c, msg, WW / 2, WH / 2 - 110, 52, '#ff3d7f');
         c.restore();
       }
@@ -772,7 +786,7 @@ input{font-size:20px;padding:10px;border-radius:10px;border:0;width:240px;text-a
      6. ALIGNE 4
      ========================================================= */
   var Four = (function () {
-    var B, H, turn, anim, diff, endT, result, winCells, think, geo, ORDER = [3, 2, 4, 1, 5, 0, 6];
+    var B, H, turn, anim, diff, endT, result, winCells, think, geo, two, series, first, note, ORDER = [3, 2, 4, 1, 5, 0, 6];
     function winAt(c, r, p) {
       var D = [[1, 0], [0, 1], [1, 1], [1, -1]];
       for (var k = 0; k < 4; k++) {
@@ -816,6 +830,13 @@ input{font-size:20px;padding:10px;border-radius:10px;border:0;width:240px;text-a
       }
       return bestC;
     }
+    function newBoard() {
+      B = []; H = [0, 0, 0, 0, 0, 0, 0];
+      for (var c = 0; c < 7; c++) B.push([0, 0, 0, 0, 0, 0]);
+      turn = first; anim = null; endT = 0; result = null; winCells = null; think = 0.6; note = '';
+    }
+    function nameOf(p) { return two ? 'Joueur ' + p : (p === 1 ? (DATA.name || 'Toi') : 'Le bot'); }
+    function col(p) { return p === 1 ? DATA.color : (DATA.color === '#ffd23f' ? '#ff3d7f' : '#ffd23f'); }
     function drop(c, p) { anim = { c: c, r: H[c], p: p, y: -1, vy: 0 }; }
     function layout() {
       var cs = Math.min((E.W - 20) / 7, (E.H - 30) / 6.8);
@@ -823,44 +844,57 @@ input{font-size:20px;padding:10px;border-radius:10px;border:0;width:240px;text-a
     }
     return {
       id: 'aligne4', name: 'Aligne 4', color: '#ffd23f',
-      desc: 'Aligne 4 jetons avant le bot : en ligne, en colonne ou en diagonale.',
-      options: function () { return [{ k: 'diff', l: 'Le bot', c: [[0, 'Facile'], [1, 'Moyen'], [2, 'Difficile']] }]; },
-      start: function (o) {
-        diff = o.diff; B = []; H = [0, 0, 0, 0, 0, 0, 0];
-        for (var c = 0; c < 7; c++) B.push([0, 0, 0, 0, 0, 0]);
-        turn = 1; anim = null; endT = 0; result = null; winCells = null; think = 0;
-      },
+      desc: 'Aligne 4 jetons. Contre le bot ou à 2, premier à 3 parties !',
+      options: function () { return [{ k: 'mode', l: 'Mode', c: [['bot', 'Contre le bot'], ['2j', '2 joueurs (chacun son tour)']] }, { k: 'diff', l: 'Le bot (si tu joues contre lui)', c: [[0, 'Facile'], [1, 'Moyen'], [2, 'Difficile']] }]; },
+      start: function (o) { diff = o.diff; two = o.mode === '2j'; series = [0, 0]; first = 1; newBoard(); },
       down: function (id, x) {
-        if (turn !== 1 || anim || result) return; layout();
+        if (anim || result) return;
+        if (turn === 2 && !two) return;
+        layout();
         var c = Math.floor((x - geo.x) / geo.cs); if (c < 0 || c > 6 || H[c] >= 6) return;
-        drop(c, 1);
+        drop(c, turn);
       },
       update: function (dt) {
-        if (result) { endT -= dt; if (endT <= 0) over(result); return; }
+        if (result) {
+          endT -= dt;
+          if (endT <= 0) {
+            if (series[0] >= 3 || series[1] >= 3) {
+              var w1 = series[0] >= 3;
+              if (two) over({ title: 'Joueur ' + (w1 ? 1 : 2) + ' gagne la série !', msg: 'Série : ' + series[0] + ' à ' + series[1] + '. Revanche ?' });
+              else over({ title: w1 ? 'Victoire !' : 'Le bot gagne la série', msg: 'Série : ' + series[0] + ' à ' + series[1] + '.', win: w1 });
+              return;
+            }
+            first = 3 - first; newBoard();
+          }
+          return;
+        }
         if (anim) {
           anim.vy += 30 * dt; anim.y += anim.vy * dt;
-          var target = 5 - anim.r;
-          if (anim.y >= target) {
+          if (anim.y >= 5 - anim.r) {
             var c = anim.c, r = anim.r, p = anim.p; B[c][r] = p; H[c]++; anim = null;
             var w = winAt(c, r, p), full = H.join('') === '6666666';
-            if (w) { winCells = w; endT = 1.6; result = p === 1 ? { title: 'Victoire !', msg: 'Tu as aligné 4 jetons !', win: true } : { title: 'Le bot gagne', msg: 'Il a aligné 4 jetons. Revanche ?', win: false }; }
-            else if (full) { endT = 1.2; result = { title: 'Égalité', msg: 'La grille est pleine !', win: false }; }
+            if (w) { winCells = w; series[p - 1]++; endT = 2; result = true; note = nameOf(p) + (two || p === 1 ? ' gagne cette partie !' : ' gagne cette partie'); }
+            else if (full) { endT = 1.6; result = true; note = 'Partie nulle, on recommence !'; }
             else { turn = 3 - p; think = 0.45; }
           }
-        } else if (turn === 2) { think -= dt; if (think <= 0) drop(botMove(), 2); }
-        hud(result ? '' : turn === 1 ? 'À toi de jouer !' : 'Le bot réfléchit...');
+        } else if (turn === 2 && !two) { think -= dt; if (think <= 0) drop(botMove(), 2); }
+        var who = two ? 'Au joueur ' + turn : (turn === 1 ? 'À toi de jouer' : 'Le bot réfléchit...');
+        hud((two ? 'J1 ' + series[0] + ' - ' + series[1] + ' J2' : (DATA.name || 'Toi') + ' ' + series[0] + ' - ' + series[1] + ' Bot') + '  ·  ' + (result ? 'Premier à 3' : who));
       },
       draw: function (c) {
         layout(); var cs = geo.cs, i, j;
         c.fillStyle = '#16213e'; c.fillRect(0, 0, E.W, E.H);
         c.fillStyle = '#1e5bd6'; rr(c, geo.x - 8, geo.y - 8, cs * 7 + 16, cs * 6 + 16, 18); c.fill();
-        if (anim) circle(c, geo.x + anim.c * cs + cs / 2, geo.y + anim.y * cs + cs / 2, cs * 0.4, anim.p === 1 ? DATA.color : '#ffd23f');
+        if (anim) circle(c, geo.x + anim.c * cs + cs / 2, geo.y + anim.y * cs + cs / 2, cs * 0.4, col(anim.p));
         for (i = 0; i < 7; i++) for (j = 0; j < 6; j++) {
           var v = B[i][j], x = geo.x + i * cs + cs / 2, y = geo.y + (5 - j) * cs + cs / 2;
-          circle(c, x, y, cs * 0.4, v === 0 ? '#0d1530' : v === 1 ? DATA.color : '#ffd23f');
+          circle(c, x, y, cs * 0.4, v === 0 ? '#0d1530' : col(v));
         }
         if (winCells) for (i = 0; i < winCells.length; i++) { c.strokeStyle = '#fff'; c.lineWidth = 5; c.beginPath(); c.arc(geo.x + winCells[i][0] * cs + cs / 2, geo.y + (5 - winCells[i][1]) * cs + cs / 2, cs * 0.3, 0, TAU); c.stroke(); }
-        txt(c, 'Toi', geo.x + 10, geo.y - cs * 0.3, 18, DATA.color, 'left'); txt(c, 'Bot', geo.x + cs * 7 - 10, geo.y - cs * 0.3, 18, '#ffd23f', 'right');
+        txt(c, nameOf(1) + ' ' + series[0], geo.x + 10, geo.y - cs * 0.3, 18, col(1), 'left');
+        txt(c, series[1] + ' ' + nameOf(2), geo.x + cs * 7 - 10, geo.y - cs * 0.3, 18, col(2), 'right');
+        if (!result && !anim) { var t2 = turn; circle(c, E.W / 2, geo.y - cs * 0.3, 10, col(t2)); }
+        if (result) { c.fillStyle = 'rgba(0,0,0,0.6)'; c.fillRect(0, E.H / 2 - 40, E.W, 80); txt(c, note, E.W / 2, E.H / 2, 30, '#fff'); }
       }
     };
   })();
@@ -1003,7 +1037,73 @@ input{font-size:20px;padding:10px;border-radius:10px;border:0;width:240px;text-a
     };
   })();
 
-  var GAMES = [Duel, Runner, Bricks, Snake, Hockey, Four, Dodge, Memory];
+  /* =========================================================
+     9. EMPILEUR
+     ========================================================= */
+  var Stack = (function () {
+    var WW = 800, WH = 600, BH = 34, F, blocks, mov, speed, score, debris, cam, dead, perf, msgT, stars;
+    function col(i) { return 'hsl(' + ((i * 17 + 190) % 360) + ',70%,58%)'; }
+    function yOf(i) { return WH - 40 - (i + 1) * BH; }
+    function spawn() {
+      var top = blocks[blocks.length - 1], left = blocks.length % 2 === 0;
+      mov = { x: left ? 0 : WW - top.w, w: top.w, dir: left ? 1 : -1, i: blocks.length };
+    }
+    return {
+      dbg: function () { return { mov: mov, top: blocks[blocks.length - 1] }; },
+      id: 'empileur', name: 'Empileur', color: '#26a69a',
+      desc: 'Touche pour poser le bloc. Monte la tour le plus haut possible !',
+      unit: 'Étages',
+      start: function () {
+        blocks = [{ x: 250, w: 300, i: 0 }]; score = 0; speed = 230; debris = []; cam = 0; dead = 0; perf = 0; msgT = 0;
+        stars = []; for (var k = 0; k < 40; k++) stars.push({ x: rnd(0, WW), y: rnd(-3000, WH) });
+        spawn();
+      },
+      down: function () {
+        if (dead || !mov) return;
+        var top = blocks[blocks.length - 1], l = Math.max(mov.x, top.x), r = Math.min(mov.x + mov.w, top.x + top.w), ov = r - l;
+        if (ov <= 0) { debris.push({ x: mov.x, y: yOf(mov.i), w: mov.w, vy: 0, i: mov.i }); mov = null; dead = 1.3; return; }
+        if (Math.abs(mov.x - top.x) < 6) { l = top.x; ov = top.w; perf++; msgT = 0.9; }
+        else {
+          perf = 0;
+          if (mov.x < top.x) debris.push({ x: mov.x, y: yOf(mov.i), w: top.x - mov.x, vy: 0, i: mov.i });
+          else debris.push({ x: r, y: yOf(mov.i), w: mov.x + mov.w - r, vy: 0, i: mov.i });
+        }
+        blocks.push({ x: l, w: ov, i: mov.i }); score++;
+        speed = Math.min(560, speed + 11);
+        spawn();
+      },
+      key: function (k) { if (k === 32) this.down(); },
+      update: function (dt) {
+        var i;
+        for (i = debris.length - 1; i >= 0; i--) { var d = debris[i]; d.vy += 1400 * dt; d.y += d.vy * dt; if (d.y > WH + cam + 200) debris.splice(i, 1); }
+        if (dead) { dead -= dt; if (dead <= 0) over({ title: 'La tour est tombée !', msg: 'Tu as empilé ' + score + ' étages.', score: score }); return; }
+        mov.x += mov.dir * speed * dt;
+        if (mov.dir > 0 && mov.x > WW - mov.w) mov.dir = -1;
+        if (mov.dir < 0 && mov.x < 0) mov.dir = 1;
+        var tg = Math.max(0, blocks.length * BH - 300); cam += (tg - cam) * Math.min(1, dt * 5);
+        if (msgT > 0) msgT -= dt;
+        hud(score + ' étages');
+      },
+      draw: function (c) {
+        F = fit(WW, WH); begin(c, F, '#14213d');
+        var i, b;
+        c.fillStyle = '#fff';
+        for (i = 0; i < stars.length; i++) { var sy = stars[i].y + cam * 0.3; if (sy > -5 && sy < WH) c.fillRect(stars[i].x, sy, 2, 2); }
+        c.save(); c.translate(0, cam);
+        c.fillStyle = '#3e5c76'; c.fillRect(0, WH - 40, WW, 400);
+        for (i = 0; i < blocks.length; i++) { b = blocks[i]; c.fillStyle = col(b.i); c.fillRect(b.x, yOf(b.i), b.w, BH - 2); }
+        for (i = 0; i < debris.length; i++) { b = debris[i]; c.fillStyle = col(b.i); c.fillRect(b.x, b.y, b.w, BH - 2); }
+        if (mov) { c.fillStyle = col(mov.i); c.fillRect(mov.x, yOf(mov.i), mov.w, BH - 2); c.fillStyle = 'rgba(255,255,255,0.35)'; c.fillRect(mov.x, yOf(mov.i), mov.w, 5); }
+        c.restore();
+        txt(c, score + '', WW / 2, 70, 64, 'rgba(255,255,255,0.9)');
+        if (msgT > 0) txt(c, perf > 1 ? 'Parfait x' + perf + ' !' : 'Parfait !', WW / 2, 130, 34, '#ffd23f');
+        if (score === 0 && !dead) txt(c, 'Touche l\'écran pour poser le bloc', WW / 2, 180, 26, '#c9cbe0');
+        c.restore();
+      }
+    };
+  })();
+
+  var GAMES = [Duel, Runner, Bricks, Snake, Hockey, Four, Dodge, Memory, Stack];
 
   /* ================= menu ================= */
   function esc(s) { return String(s).replace(/[&<>"']/g, function (m) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[m]; }); }
