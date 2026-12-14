@@ -23,6 +23,12 @@ button:active{opacity:.7}
 #tools p{margin:8px 0 2px;font-size:12px;color:#aab}
 .sw{display:inline-block;width:30px;height:30px;border-radius:17px;margin:2px;border:3px solid #2b2e3a;box-shadow:0 0 0 1px #555}
 .sw.on{border-color:#fff}
+.sw.plus{background:#3d4152;color:#fff;font-size:24px;line-height:28px;text-align:center;vertical-align:top}
+#pk{position:absolute;top:0;left:0;right:0;bottom:0;background:rgba(0,0,0,.85);display:none;z-index:9;text-align:center;padding-top:30px}
+#pk div.box{display:inline-block;background:#2b2e3a;border-radius:14px;padding:16px}
+#pk canvas{display:block;margin:0 auto 12px;border-radius:8px}
+#pkprev{display:inline-block;width:60px;height:44px;border-radius:8px;vertical-align:middle;border:2px solid #fff}
+#pkhex{display:inline-block;width:90px;vertical-align:middle}
 .sz{display:inline-block;width:40px;height:40px;margin:2px;border-radius:8px;background:#3d4152;position:relative}
 .sz.on{background:#ff7a1a}
 .sz i{position:absolute;left:50%;top:50%;background:#fff;border-radius:50%}
@@ -78,6 +84,12 @@ button:active{opacity:.7}
   <div id="strip"></div>
 </div>
 <div id="toast"></div>
+<div id="pk"><div class="box">
+  <canvas id="pksv" width="280" height="220"></canvas>
+  <canvas id="pkhue" width="280" height="40"></canvas>
+  <span id="pkprev"></span> <span id="pkhex"></span>
+  <button id="pkno">Annuler</button><button id="pkok" class="on">Choisir</button>
+</div></div>
 <div id="ov"><p id="ovmsg"></p><img id="ovimg" alt=""><p id="ovhelp"></p><button id="ovclose">Fermer</button></div>
 
 <script>
@@ -278,7 +290,7 @@ button:active{opacity:.7}
   document.addEventListener('touchmove', function (e) {
     var el = e.target;
     while (el) {
-      if (el.id === 'strip' || el.id === 'tools' || el.id === 'ov') return;
+      if (el.id === 'strip' || el.id === 'tools' || el.id === 'ov' || el.id === 'pk') return;
       el = el.parentNode;
     }
     e.preventDefault();
@@ -345,22 +357,87 @@ button:active{opacity:.7}
       for (var k = 0; k < box.children.length; k++) box.children[k].className = 'sz';
       t.className = 'sz on';
     });
-    var cb = $('colors');
-    for (i = 0; i < COLORS.length; i++) {
-      el = document.createElement('span');
-      el.className = 'sw' + (i === 0 ? ' on' : '');
-      el.style.background = COLORS[i];
-      el.setAttribute('data-c', COLORS[i]);
-      cb.appendChild(el);
-    }
-    cb.addEventListener('click', function (e) {
-      var c = e.target.getAttribute('data-c');
-      if (!c) return;
+    var cb = $('colors'), RKEY = 'flipced.couleurs', recent = [];
+    try { recent = JSON.parse(localStorage.getItem(RKEY)) || []; } catch (e) { recent = []; }
+    function pickColor(c) {
       color = c;
-      for (var k = 0; k < cb.children.length; k++) cb.children[k].className = 'sw';
-      e.target.className = 'sw on';
+      renderColors();
       if (tool === 'eraser') setTool('pen');
+    }
+    function renderColors() {
+      var all = COLORS.concat(recent), h = '', j;
+      for (j = 0; j < all.length; j++) h += '<span class="sw' + (all[j] === color ? ' on' : '') + '" data-c="' + all[j] + '" style="background:' + all[j] + '"></span>';
+      h += '<span class="sw plus" data-plus="1">+</span>';
+      cb.innerHTML = h;
+    }
+    renderColors();
+    cb.addEventListener('click', function (e) {
+      if (e.target.getAttribute('data-plus')) { openPicker(); return; }
+      var c = e.target.getAttribute('data-c');
+      if (c) pickColor(c);
     });
+
+    /* ---------- palette complète ---------- */
+    var PH = 0, PS = 1, PV = 1, svc = $('pksv'), huc = $('pkhue'), svx = svc.getContext('2d'), hux = huc.getContext('2d');
+    function hsv2hex(h, s2, v) {
+      var i2 = Math.floor(h / 60) % 6, f = h / 60 - Math.floor(h / 60), p = v * (1 - s2), q = v * (1 - f * s2), t = v * (1 - (1 - f) * s2), r, g, b;
+      if (i2 === 0) { r = v; g = t; b = p; } else if (i2 === 1) { r = q; g = v; b = p; } else if (i2 === 2) { r = p; g = v; b = t; }
+      else if (i2 === 3) { r = p; g = q; b = v; } else if (i2 === 4) { r = t; g = p; b = v; } else { r = v; g = p; b = q; }
+      function hx(n) { var x = Math.round(n * 255).toString(16); return x.length < 2 ? '0' + x : x; }
+      return '#' + hx(r) + hx(g) + hx(b);
+    }
+    function hex2hsv(hex) {
+      var c = hexRgb(hex), r = c[0] / 255, g = c[1] / 255, b = c[2] / 255, mx = Math.max(r, g, b), mn = Math.min(r, g, b), d = mx - mn, h = 0;
+      if (d) { if (mx === r) h = ((g - b) / d) % 6; else if (mx === g) h = (b - r) / d + 2; else h = (r - g) / d + 4; h *= 60; if (h < 0) h += 360; }
+      return [h, mx ? d / mx : 0, mx];
+    }
+    function drawPicker() {
+      var W2 = svc.width, H2 = svc.height, g;
+      svx.fillStyle = hsv2hex(PH, 1, 1); svx.fillRect(0, 0, W2, H2);
+      g = svx.createLinearGradient(0, 0, W2, 0); g.addColorStop(0, 'rgba(255,255,255,1)'); g.addColorStop(1, 'rgba(255,255,255,0)');
+      svx.fillStyle = g; svx.fillRect(0, 0, W2, H2);
+      g = svx.createLinearGradient(0, 0, 0, H2); g.addColorStop(0, 'rgba(0,0,0,0)'); g.addColorStop(1, 'rgba(0,0,0,1)');
+      svx.fillStyle = g; svx.fillRect(0, 0, W2, H2);
+      svx.lineWidth = 3; svx.strokeStyle = PV > 0.5 ? '#000' : '#fff';
+      svx.beginPath(); svx.arc(PS * W2, (1 - PV) * H2, 11, 0, Math.PI * 2); svx.stroke();
+      var hw = huc.width, hh = huc.height, k;
+      g = hux.createLinearGradient(0, 0, hw, 0);
+      for (k = 0; k <= 6; k++) g.addColorStop(k / 6, hsv2hex(k * 60 % 360, 1, 1));
+      hux.fillStyle = g; hux.fillRect(0, 0, hw, hh);
+      hux.fillStyle = '#fff'; hux.fillRect(PH / 360 * hw - 3, 0, 6, hh);
+      hux.strokeStyle = '#000'; hux.lineWidth = 1; hux.strokeRect(PH / 360 * hw - 3, 0, 6, hh);
+      var hex = hsv2hex(PH, PS, PV);
+      $('pkprev').style.background = hex; $('pkhex').textContent = hex.toUpperCase();
+    }
+    function pickAt(cvs, e, fn) {
+      var t = e.touches ? e.touches[0] : e, r = cvs.getBoundingClientRect();
+      fn(Math.max(0, Math.min(1, (t.clientX - r.left) / r.width)), Math.max(0, Math.min(1, (t.clientY - r.top) / r.height)));
+      drawPicker();
+    }
+    function bindPick(cvs, fn) {
+      var on = false;
+      cvs.addEventListener('touchstart', function (e) { e.preventDefault(); pickAt(cvs, e, fn); });
+      cvs.addEventListener('touchmove', function (e) { e.preventDefault(); pickAt(cvs, e, fn); });
+      cvs.addEventListener('mousedown', function (e) { on = true; pickAt(cvs, e, fn); });
+      window.addEventListener('mousemove', function (e) { if (on) pickAt(cvs, e, fn); });
+      window.addEventListener('mouseup', function () { on = false; });
+    }
+    bindPick(svc, function (x, y) { PS = x; PV = 1 - y; });
+    bindPick(huc, function (x) { PH = Math.min(359.9, x * 360); });
+    function openPicker() {
+      var v = hex2hsv(color); PH = v[0]; PS = v[1]; PV = v[2];
+      if (PS < 0.05 && PV < 0.15) { PS = 1; PV = 1; }
+      $('pk').style.display = 'block'; drawPicker();
+    }
+    $('pkno').onclick = function () { $('pk').style.display = 'none'; };
+    $('pkok').onclick = function () {
+      var hex = hsv2hex(PH, PS, PV), j;
+      for (j = recent.length - 1; j >= 0; j--) if (recent[j] === hex) recent.splice(j, 1);
+      if (COLORS.indexOf(hex) < 0) { recent.unshift(hex); if (recent.length > 10) recent.pop(); }
+      try { localStorage.setItem(RKEY, JSON.stringify(recent)); } catch (e) {}
+      $('pk').style.display = 'none';
+      pickColor(hex);
+    };
     var s = $('fps'), opts = [2, 4, 6, 8, 10, 12, 15, 24];
     for (i = 0; i < opts.length; i++) {
       el = document.createElement('option');

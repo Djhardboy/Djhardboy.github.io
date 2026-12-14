@@ -671,8 +671,8 @@ input{font-size:20px;padding:10px;border-radius:10px;border:0;width:240px;text-a
      5. HOCKEY SUR TABLE
      ========================================================= */
   var Hockey = (function () {
-    var WW = 900, WH = 500, G1 = 170, G2 = 330, slow = 0, back = 0, F, pm, bm, pk, sc, diff, pause, tgt, msg, BS = [330, 520, 760];
-    function resetPuck(toLeft) { pk = { x: WW / 2, y: WH / 2, vx: toLeft ? -120 : 120, vy: rnd(-80, 80), r: 22 }; pm.x = 130; pm.y = WH / 2; bm.x = WW - 130; bm.y = WH / 2; tgt = null; }
+    var WW = 900, WH = 500, G1 = 170, G2 = 330, slow = 0, back = 0, two = false, ids = {}, tgt2 = null, F, pm, bm, pk, sc, diff, pause, tgt, msg, BS = [330, 520, 760];
+    function resetPuck(toLeft) { pk = { x: WW / 2, y: WH / 2, vx: toLeft ? -120 : 120, vy: rnd(-80, 80), r: 22 }; pm.x = 130; pm.y = WH / 2; bm.x = WW - 130; bm.y = WH / 2; tgt = null; tgt2 = null; ids = {}; }
     function hit(m) {
       var dx = pk.x - m.x, dy = pk.y - m.y, d = hyp(dx, dy), md = m.r + pk.r;
       if (d < md && d > 0.01) {
@@ -685,34 +685,48 @@ input{font-size:20px;padding:10px;border-radius:10px;border:0;width:240px;text-a
     return {
       dbg: function () { return { pk: pk, F: F, sc: sc }; },
       id: 'hockey', name: 'Hockey sur table', color: '#29b6f6',
-      desc: 'Bouge ton maillet avec le doigt. Premier à 7 buts !',
+      desc: 'Contre le bot ou à 2 sur le même iPad. Premier à 7 buts !',
       unit: 'Buts',
-      options: function () { return [{ k: 'diff', l: 'Le bot', c: [[0, 'Facile'], [1, 'Moyen'], [2, 'Difficile']] }]; },
+      options: function () { return [{ k: 'mode', l: 'Mode', c: [['bot', 'Contre le bot'], ['2j', '2 joueurs (un de chaque côté)']] }, { k: 'diff', l: 'Le bot (si tu joues contre lui)', c: [[0, 'Facile'], [1, 'Moyen'], [2, 'Difficile']] }]; },
       bestKey: function (o) { return 'hockey-' + o.diff; },
-      start: function (o) { F = fit(WW + 40, WH + 40); diff = o.diff; pm = { x: 130, y: WH / 2, vx: 0, vy: 0, r: 36 }; bm = { x: WW - 130, y: WH / 2, vx: 0, vy: 0, r: 36 }; sc = [0, 0]; pause = 1; msg = 'Premier à 7 !'; resetPuck(Math.random() < 0.5); },
-      down: function (id, x, y) { var w = toW(F, x, y); tgt = { x: w.x - 20, y: w.y - 20 }; },
-      move: function (id, x, y) { var w = toW(F, x, y); tgt = { x: w.x - 20, y: w.y - 20 }; },
+      start: function (o) { F = fit(WW + 40, WH + 40); diff = o.diff; two = o.mode === '2j'; pm = { x: 130, y: WH / 2, vx: 0, vy: 0, r: 36 }; bm = { x: WW - 130, y: WH / 2, vx: 0, vy: 0, r: 36 }; sc = [0, 0]; pause = 1; msg = 'Premier à 7 !'; resetPuck(Math.random() < 0.5); },
+      down: function (id, x, y) {
+        var w = toW(F, x, y), p = { x: w.x - 20, y: w.y - 20 };
+        ids[id] = two && p.x > WW / 2 ? 'R' : 'L';
+        if (ids[id] === 'R') tgt2 = p; else tgt = p;
+      },
+      move: function (id, x, y) {
+        var w = toW(F, x, y), p = { x: w.x - 20, y: w.y - 20 }, sd = ids[id] || (two && p.x > WW / 2 ? 'R' : 'L');
+        if (sd === 'R') tgt2 = p; else tgt = p;
+      },
+      up: function (id) { delete ids[id]; },
       update: function (dt) {
         if (pause > 0) {
           pause -= dt;
+          if (pause <= 0 && two && (sc[0] >= 7 || sc[1] >= 7)) { over({ title: (sc[0] >= 7 ? 'Joueur 1' : 'Joueur 2') + ' gagne !', msg: 'Pointage final : ' + sc[0] + ' à ' + sc[1] + '. Revanche ?' }); return; }
           if (pause <= 0 && (sc[0] >= 7 || sc[1] >= 7)) { var w = sc[0] >= 7; over({ title: w ? 'Victoire !' : 'Défaite', msg: 'Pointage final : ' + sc[0] + ' à ' + sc[1] + '.', score: sc[0], win: w }); }
           return;
         }
         var ox = pm.x, oy = pm.y, i;
         if (tgt) { pm.x = clamp(tgt.x, pm.r, WW / 2 - pm.r); pm.y = clamp(tgt.y, pm.r, WH - pm.r); }
         pm.vx = clamp((pm.x - ox) / dt, -2500, 2500); pm.vy = clamp((pm.y - oy) / dt, -2500, 2500);
-        // bot
-        var tx, ty;
+        // bot ou joueur 2
+        var tx, ty, bx = bm.x, by = bm.y;
+        if (two) {
+          if (tgt2) { bm.x = clamp(tgt2.x, WW / 2 + bm.r, WW - bm.r); bm.y = clamp(tgt2.y, bm.r, WH - bm.r); }
+          bm.vx = clamp((bm.x - bx) / dt, -2500, 2500); bm.vy = clamp((bm.y - by) / dt, -2500, 2500);
+        } else {
         if (back > 0) { back -= dt; tx = WW - 90; ty = WH / 2; }
         else if (pk.x > WW / 2 - 40) {
           var gx = pk.x - 0, gy = pk.y - WH / 2, gl = hyp(gx, gy) || 1;
           tx = pk.x + gx / gl * 20; ty = pk.y + gy / gl * 20;
           if (bm.x < pk.x - 10) { tx = pk.x + 60; ty = pk.y + (pk.y < WH / 2 ? 50 : -50); }
         } else { tx = WW - 90; ty = clamp(pk.y, G1, G2); }
-        var bx = bm.x, by = bm.y, dx = tx - bm.x, dy = ty - bm.y, dd = hyp(dx, dy), mv = Math.min(dd, BS[diff] * dt);
+        var dx = tx - bm.x, dy = ty - bm.y, dd = hyp(dx, dy), mv = Math.min(dd, BS[diff] * dt);
         if (dd > 0.5) { bm.x += dx / dd * mv; bm.y += dy / dd * mv; }
         bm.x = clamp(bm.x, WW / 2 + bm.r, WW - bm.r); bm.y = clamp(bm.y, bm.r, WH - bm.r);
         bm.vx = (bm.x - bx) / dt; bm.vy = (bm.y - by) / dt;
+        }
         for (i = 0; i < 4; i++) {
           var st = dt / 4; pk.x += pk.vx * st; pk.y += pk.vy * st;
           if (pk.y < pk.r) { pk.y = pk.r; pk.vy = Math.abs(pk.vy) * 0.9; }
@@ -727,8 +741,8 @@ input{font-size:20px;padding:10px;border-radius:10px;border:0;width:240px;text-a
           if (!(pk.y > G1 && pk.y < G2)) pk.x = clamp(pk.x, pk.r, WW - pk.r);
         }
         var f = Math.pow(0.8, dt); pk.vx *= f; pk.vy *= f;
-        if (hyp(pk.vx, pk.vy) < 40) { slow += dt; if (slow > 0.7 && pk.x > WW / 2 && back <= 0) back = 1; if (slow > 1.5) { slow = 0; pk.vx = (pk.x < WW / 2 ? 1 : -1) * 220; pk.vy = rnd(-120, 120); } } else slow = 0;
-        hud((DATA.name || 'Toi') + ' ' + sc[0] + ' - ' + sc[1] + ' Bot');
+        if (hyp(pk.vx, pk.vy) < 40) { slow += dt; if (!two && slow > 0.7 && pk.x > WW / 2 && back <= 0) back = 1; if (slow > 1.5) { slow = 0; pk.vx = (pk.x < WW / 2 ? 1 : -1) * 220; pk.vy = rnd(-120, 120); } } else slow = 0;
+        hud(two ? 'Joueur 1  ' + sc[0] + ' - ' + sc[1] + '  Joueur 2' : (DATA.name || 'Toi') + ' ' + sc[0] + ' - ' + sc[1] + ' Bot');
       },
       draw: function (c) {
         F = fit(WW + 40, WH + 40);
@@ -742,7 +756,11 @@ input{font-size:20px;padding:10px;border-radius:10px;border:0;width:240px;text-a
         c.strokeStyle = '#90caf9'; c.beginPath(); c.arc(0, WH / 2, 100, -PI / 2, PI / 2); c.stroke(); c.beginPath(); c.arc(WW, WH / 2, 100, PI / 2, PI * 1.5); c.stroke();
         circle(c, pk.x, pk.y, pk.r, '#212121'); circle(c, pk.x, pk.y, pk.r - 6, '#424242');
         circle(c, pm.x, pm.y, pm.r, DATA.color); circle(c, pm.x, pm.y, 16, 'rgba(0,0,0,0.25)');
-        circle(c, bm.x, bm.y, bm.r, '#ef5350'); circle(c, bm.x, bm.y, 16, 'rgba(0,0,0,0.25)');
+        circle(c, bm.x, bm.y, bm.r, two ? (DATA.color === '#ef5350' ? '#29b6f6' : '#ef5350') : '#ef5350'); circle(c, bm.x, bm.y, 16, 'rgba(0,0,0,0.25)');
+        if (two) {
+          c.save(); c.translate(60, WH / 2); c.rotate(PI / 2); txt(c, 'Joueur 1', 0, 0, 26, 'rgba(0,0,0,0.2)'); c.restore();
+          c.save(); c.translate(WW - 60, WH / 2); c.rotate(-PI / 2); txt(c, 'Joueur 2', 0, 0, 26, 'rgba(0,0,0,0.2)'); c.restore();
+        }
         txt(c, sc[0] + '', WW / 2 - 60, 40, 40, 'rgba(0,0,0,0.25)'); txt(c, sc[1] + '', WW / 2 + 60, 40, 40, 'rgba(0,0,0,0.25)');
         if (pause > 0) txt(c, msg, WW / 2, WH / 2 - 110, 52, '#ff3d7f');
         c.restore();
