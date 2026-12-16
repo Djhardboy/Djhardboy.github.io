@@ -2243,7 +2243,7 @@ input{font-size:20px;padding:10px;border-radius:10px;border:0;width:240px;text-a
   })();
 
   /* =========================================================
-     16. LA QUÊTE DE CÉD (4 donjons)
+     16. LA QUÊTE DE CÉD (version longue)
      ========================================================= */
   var Quest = (function () {
     var TS = 48, COLS = 16, ROWS = 11, VW = COLS * TS, TOP = 44, VH = ROWS * TS + TOP;
@@ -2251,76 +2251,173 @@ input{font-size:20px;padding:10px;border-radius:10px;border:0;width:240px;text-a
     var LEFT = ['################', '#______________#', '#_##______##___#', '#_#__________#_#', '#______C________', '#_______________', '#_______________', '#_#__________#_#', '#_##______##___#', '#______________#', '################'];
     var RIGHT = ['################', '#______________#', '#__##____##____#', '#______________#', '_______________#', '____________C__#', '_______________#', '#______________#', '#__##____##____#', '#______________#', '################'];
     var PLAIN = ['################', '#______________#', '#_##________##_#', '#_#__________#_#', '#______________#', '#______________#', '#______________#', '#_#__________#_#', '#_##________##_#', '#______________#', '######____######'];
+    var CAVE = ['################', '#______________#', '#_##________##_#', '#______________#', '#_______C______#', '#______________#', '#______________#', '#______________#', '#_##________##_#', '#______________#', '######QQQQ######'];
+    var CAVE2 = ['################', '#______________#', '#_##________##_#', '#______________#', '#______________#', '#______________#', '#______________#', '#______________#', '#_##________##_#', '#______________#', '######QQQQ######'];
     var SCREENS = {
-      'o0,0': ['TTTTTTTTTTTTTTTT', 'T..B....T......T', 'T.TT..B....TT..T', 'T.T....TT..T...T', 'T...B......B....', 'T.....C.........', 'T..TT.....TT....', 'T...T..B...T...T', 'T.B....TT......T', 'T.....T....B...T', 'TTTTTT....TTTTTT'],
+      'o0,0': ['TTTTTTTTTTTTTTTT', 'T..B....T......T', 'T.TT..B....TT..T', 'T.T....TT..T...T', 'T...B......U....', 'T.....C.........', 'T..TT.....TT....', 'T...T..B...T...T', 'T.B....TT......T', 'T.....T....B...T', 'TTTTTT....TTTTTT'],
       'o1,0': ['RRRRRRRRRRRRRRRR', 'RRRRRRR11RRRRRRR', 'RRRR........RRRR', 'RR...R....R...RR', '....RR....RR....', '.......,,.......', '....R..,,..R....', 'RR.....,,.....RR', 'RRR....,,....RRR', 'RRRRR..,,..RRRRR', 'RRRRRR.,,.RRRRRR'],
       'o2,0': ['RRRRRRRRRRRRRRRR', 'R......R.......R', 'R..RR.....RR...R', 'R..R...C....R..R', '.......RR.......', '................', '.....R....R.....', 'R..............R', 'RR...R....R...RR', 'RRR...........RR', 'RRRRRR....RRRRRR'],
-      'o3,0': ['RRRRRRRRRRRRRRRR', 'R.....R........R', 'R..RR....RR....R', 'R..R.......R...R', '.......RR......R', '.....R....R....R', '...............R', 'R.RR......RR...R', 'R...R....R.....R', 'R.......C......R', 'RRRRRR....RRRRRR'],
-      'o0,1': ['TTTTTT....TTTTTT', 'T..B.....B.....T', 'T.TTT.....TTT..T', 'T.T.....B....T.T', 'T...BB.....B....', 'T..B..TT........', 'T.....TT...B....', 'T.B..........T.T', 'T...TT...B...TTT', 'T...T......B...T', 'TTTTTT....TTTTTT'],
+      'o3,0': ['RRRRRRRRRRRRRRRR', 'R.....R...R55R.R', 'R..RR.....RKKR.R', 'R..R...........R', '.......RR......R', '.....R....R....R', '...............R', 'R.RR......RR...R', 'R...R....R.....R', 'R.......C......R', 'RRRRRR....RRRRRR'],
+      'o0,1': ['TTTTTT....TTTTTT', 'T..B.....B...J.T', 'T.TTT.....TTT..T', 'T.T.....B....T.T', 'T...BB.....B....', 'T..B..TT........', 'T.....TT...B....', 'T.B..........T.T', 'T...TT...B...TTT', 'T...T......B...T', 'TTTTTT....TTTTTT'],
       'o1,1': ['TTTTTT,,,,TTTTTT', 'T.....,,,,.....T', 'T..F..,,,,..F..T', 'T.....,,,,.....T', ',,,,,,,,,,,,,,,,', ',,,,,,,,,,,,,,,,', ',,,,,,,,,,,,,,,,', 'T.....,,,,.....T', 'T..F..,,,,..F..T', 'T.....,,,,.....T', 'TTTTTT,,,,TTTTTT'],
       'o2,1': ['TTTTTT....TTTTTT', 'T..............T', 'T...WWWWWWW....T', 'T..WWWWWWWWW...T', '...WWWWWWWWWW...', '...WWWW.C.,,,...', '...WWWWWWWWWW...', 'T...WWWWWWWWW..T', 'T....WWWWWWW...T', 'T..............T', 'TTTTTT....TTTTTT'],
       'o3,1': ['TTTTTTTTTTTTTTTT', 'T..OOOO........T', 'T..O22O........T', 'T..OOOO........T', '...............T', '.......WWWWW...T', '.......WWEWW...T', '.......WWWWW...T', 'T..............T', 'T.....B....B...T', 'TTTTTT....TTTTTT'],
       'o0,2': ['TTTTTT....TTTTTT', 'T..............T', 'T.F...B....F...T', 'T....TTT.......T', 'T....T.........,', 'T..B......F....,', 'T..............,', 'T...F....BB....T', 'T.......TT.....T', 'T..B...........T', 'TTTTTT....TTTTTT'],
       'o1,2': ['TTTTTT,,,,TTTTTT', 'T.HHH.,,,,.HHH.T', 'T.HHH.,,,,.HHH.T', 'T.....,,,,.....T', ',,,,,,,,,,,,,,,,', ',,,,,,,,,,,,,,,,', ',,,,,,,,,,,,,,,,', 'T..F..,,,,..F..T', 'T.HHH.,,,,.HHH.T', 'T.HHH......HHH.T', 'TTTTTT....TTTTTT'],
-      'o2,2': ['TTTTTT....TTTTTT', 'T..............T', 'T.RR..R..R..RR.T', 'T.R..........R.T', ',....R....R.....', ',...............', ',....R....R.....', 'T.R..........R.T', 'T.RR..R..R..RR.T', 'T..............T', 'TTTTTT....TTTTTT'],
-      'o3,2': ['TTTTTT....TTTTTT', 'T..W....B....W.T', 'T.WW..B...B..WWT', 'T....WW.......WT', '..B.......WW...T', '......B........T', '...WW.....B....T', 'T..WW..B.......T', 'T.....WW...B...T', 'T..B...........T', 'TTTTTT....TTTTTT'],
+      'o2,2': ['TTTTTT....TTTTTT', 'T..............T', 'T.RR..R..R..RR.T', 'T.R..........R.T', ',....R....R.....', ',...............', ',....R....R.....', 'T.R..........R.T', 'TRRR..R..R..RR.T', 'TYK............T', 'TTTTTT....TTTTTT'],
+      'o3,2': ['TTTTTT....TTTTTT', 'T..W....B....W.T', 'T.WW..B...B..WWT', 'T....WW.......WT', '..B.......WW...T', '......B........T', '...WW.....U....T', 'T..WW..B.......T', 'T.....WW...B...T', 'T..B...........T', 'TTTTTT....TTTTTT'],
       'o0,3': ['RRRRRR....RRRRRR', 'R..............R', 'R..RRRRRRRR....R', 'R..R..44..R....R', 'R..R......R.....', 'R..RRRKKRRR.....', 'R...............', 'R.....R....R...R', 'R..R.......R...R', 'R..............R', 'RRRRRRRRRRRRRRRR'],
       'o1,3': ['TTTTTT....TTTTTT', 'T..............T', 'T....F.....F...T', 'T..............T', '...B......B.....', ',,,,,,,,,,,,,,,,', '................', 'T..............T', ',,,,,,,,,,,,,,,,', 'WWWWWWWWWWWWWWWW', 'WWWWWWWWWWWWWWWW'],
-      'o2,3': ['RRRRRR,,,,RRRRRR', 'R,,,,,,,,,,,,,,R', 'R,,R,,,,,,R,,,,R', 'R,,,,,,,,,,,,,,R', ',,,,,,R,,,,,,,,,', ',,,,,,,,,,,,R,,,', ',,R,,,,,,,,,,,,,', 'R,,,,,,R,,,,,,,R', 'R,,,R,,,,,,R,,,R', 'R,,,,,,,,,,,,,,R', 'RRRRRRRRRRRRRRRR'],
+      'o2,3': ['RRRRRR,,,,RRRRRR', 'R,,,,,,,,,,,,,,R', 'R,,R,,,,,,R,,,,R', 'R,,,,,ZZZZ,,,,,R', ',,,,,,Z66Z,,,,,,', ',,,,,,ZZZZ,,R,,,', ',,R,,,,,,,,,,,,,', 'R,,,,,,R,,,,RRRR', 'R,,,R,,,,,,RKYRR', 'R,,,,,,,,,,,RRRR', 'RRRRRRRRRRRRRRRR'],
       'o3,3': ['RRRRRR....RRRRRR', 'R..............R', 'R...WWWWWWWW...R', 'R...W......W...R', '....W..33..W...R', '....W......W...R', 'R...W......W...R', 'R...WWWWWWWW...R', 'R..............R', 'R..R.......R...R', 'RRRRRRRRRRRRRRRR'],
-      // donjon 1 : la montagne
-      'd1,2': HALL, 'd0,2': ['################', '#______________#', '#_##______##___#', '#_#__________#_#', '#______C________', '#_______________', '#_______________', '#_#__________#_#', '#_##______##___#', '#______________#', '################'],
+      'd1,2': HALL, 'd0,2': LEFT,
       'd2,2': ['################', '#______________#', '#__WWW____WWW__#', '#__WWW____WWW__#', '_______________#', '____________C__#', '_______________#', '#__WWW____WWW__#', '#__WWW____WWW__#', '#______________#', '################'],
       'd1,1': ['######XXXX######', '######OOOO######', '#______________#', '#__WWWWWWWWWW__#', '___W________W__#', '___W___E____W__#', '___W________W__#', '#__WWWWWWWWWW__#', '#______________#', '#______________#', '######____######'],
       'd0,1': ['################', '#______________#', '#_##__##__##___#', '#______________#', '#__C____________', '#_______________', '#_______________', '#______________#', '#_##__##__##___#', '#______________#', '################'],
-      'd1,0': ['################', '#______________#', '#_#__________#_#', '#______________#', '#______________#', '#______________#', '#______________#', '#______________#', '#_#__________#_#', '#______________#', '######____######'],
-      // donjon 2 : temple du lac
+      'd1,0': PLAIN,
       'e1,2': HALL, 'e0,2': LEFT, 'e2,2': RIGHT,
       'e1,1': ['######____######', '#______________#', '#WWWWWWWWWWWWWW#', '#WWWWWWWWWWWWWW#', '#WWWWWWWWWWWWWW#', '#______________#', '#__#________#__#', '#______________#', '#______________#', '#______________#', '######____######'],
       'e1,0': ['################', '#______________#', '#__WWW____WWW__#', '#__WWW____WWW__#', '#______________#', '#______WW______#', '#______WW______#', '#__WWW____WWW__#', '#__WWW____WWW__#', '#______________#', '######____######'],
-      // donjon 3 : caverne de feu
       'f1,2': HALL, 'f0,2': LEFT, 'f2,2': RIGHT,
       'f1,1': ['######KKKK######', '#______________#', '#__##______##__#', '#______________#', '#______________#', '#____######____#', '#______________#', '#______________#', '#__##______##__#', '#______________#', '######____######'],
       'f1,0': PLAIN,
-      // donjon 4 : tour du ciel
       'g1,2': HALL, 'g0,2': LEFT, 'g2,2': RIGHT,
       'g1,1': ['######____######', '#______________#', '#______P_______#', '#______________#', '#VVVVVVVVVVVVVV#', '#VVVVVVVVVVVVVV#', '#VVVVVVVVVVVVVV#', '#______________#', '#______________#', '#______________#', '######____######'],
-      'g1,0': PLAIN
+      'g1,0': PLAIN,
+      'o4,0': ['TTTTTTTTTTTTTTTT', 'T....T.....T...T', 'T.TT....B....T.T', 'T....RR...T....T', 'T..T.R.........T', 'T......TT...T..T', 'T..B...T....B..T', 'T.T.........TT.T', 'T....R...T.....T', 'T........C.....T', 'TTTTTTTTTTTTTTTT'],
+      'o5,0': ['RRRRRRRRRRRRRRRR', 'R....RR77RR....R', 'R.....R..R.....R', 'R..T.........T.R', 'R.......T......R', 'R..R.......R...R', 'R....T.........R', 'R.T.......T..R.R', 'R....R.........R', 'R..........T...R', 'RRRRRRRRRRRRRRRR'],
+      'o4,1': ['TTTTTTTTTTTTTTTT', 'T..............T', 'T..T..HHH...T..T', 'T.....HHH......T', 'T..............T', 'T.B..........B.T', 'T....T....T....T', 'T..............T', 'T.T...W..W...T.T', 'T.....WWWW.....T', 'TTTTTTTTTTTTTTTT'],
+      'o5,1': ['TTTTTTTTTTTTTTTT', 'T..............T', 'T..WWWWWWWW....T', 'T..W......W....T', 'T..W......W....T', 'T..WWWWWWWW....T', 'T..........MMM.T', 'T..........M.M.T', 'T.T........MMM.T', 'T..............T', 'TTTTTTTTTTTTTTTT'],
+      'o4,2': ['TTTTTTTTTTTTTTTT', 'T..WW.....WW...T', 'T..WW..HHH.....T', 'T......HHH..T..T', 'T..T...........T', 'T.....WW.......T', 'T....WWWW...T..T', 'T.T...WW.......T', 'T..........WW..T', 'T..T.......WW..T', 'TTTTTTTTTTTTTTTT'],
+      'o5,2': ['TTTTTTTTTTTTTTTT', 'T.....T........T', 'T..WWWWWW..T...T', 'T..W....W......T', 'T..W..C.W...T..T', 'T..W....W......T', 'T..WWWWWW......T', 'T.........T....T', 'T..T.........T.T', 'T......T.......T', 'TTTTTTTTTTTTTTTT'],
+      'o4,3': ['TTTTTTTTTTTTTTTT', 'T..............T', 'T.R.R.R..R.R.R.T', 'T..............T', 'T.R.R.R..R.R.R.T', 'T..............T', 'T.R.R.R..R.R.R.T', 'T..............T', 'T.......C......T', 'T..............T', 'TTTTTTTTTTTTTTTT'],
+      'o5,3': ['TTTTTTTTTTTTTTTT', 'T..............T', 'T...HHHHHHHH...T', 'T...HHHHHHHH...T', 'T...HHH88HHH...T', 'T..............T', 'T..T.......T...T', 'T..............T', 'T.....T..T.....T', 'T..............T', 'TTTTTTTTTTTTTTTT'],
+      'o0,4': ['TTTTTTTTTTTTTTTT', 'T..T....T....T.T', 'T....B......B..T', 'T.T....TT.....TT', 'T......T.......T', 'T..B.......T...T', 'T....TT........T', 'T.......B...T..T', 'T.T....T.......T', 'T.....C....T...T', 'TTTTTTTTTTTTTTTT'],
+      'o1,4': ['TTTTTTTTTTTTTTTT', 'T..............T', 'T..T.......T...T', 'T.....,,,,.....T', 'T.....,,,,.....T', 'T..............T', 'T,,,,,,,,,,,,,,T', 'T,,,,,,,,,,,,,,T', 'TWWWWWWWWWWWWWWT', 'TWWWWWWWWWWWWWWT', 'TTTTTTTTTTTTTTTT'],
+      'o2,4': ['TTTTTTTTTTTTTTTT', 'T....T.........T', 'T.T......T..MMMT', 'T....B......MYMT', 'T..T........MMMT', 'T......TT......T', 'T..B...........T', 'T.....T....B...T', 'T.T........T...T', 'T....T.........T', 'TTTTTTTTTTTTTTTT'],
+      'o3,4': ['TTTTTTTTTTTTTTTT', 'T..............T', 'T..RR......RR..T', 'T..R........R..T', 'T......F.......T', 'T....R....R....T', 'T..............T', 'T..R........R..T', 'T..RR......RR..T', 'T.......C......T', 'TTTTTTTTTTTTTTTT'],
+      'o4,4': ['TTTTTTTTTTTTTTTT', 'T.....WW.......T', 'T..T..WW...T...T', 'T.....WW.......T', 'T..............T', 'T..B......B....T', 'T....T.....T...T', 'T..............T', 'T.T...B......T.T', 'T..............T', 'TTTTTTTTTTTTTTTT'],
+      'o5,4': ['TTTTTTTTTTTTTTTT', 'T..T.....T.....T', 'T......B....T..T', 'T.TT...........T', 'T......TT......T', 'T..B...TT...B..T', 'T..............T', 'T.....T....T...T', 'T.T.......B....T', 'T..............T', 'TTTTTTTTTTTTTTTT'],
+      'o0,5': ['TTTTTTTTTTTTTTTT', 'TWWWWWWWWWWWWWWT', 'TWWWWWWWWWWWWWWT', 'TWWW,,,,WWWWWWWT', 'TWWW,,T,WWWWWWWT', 'TWWW,,,,WWWWWWWT', 'TWWWWWWWWWWWWWWT', 'TWWWWWWWW,,,WWWT', 'TWWWWWWWW,C,WWWT', 'TWWWWWWWWWWWWWWT', 'TTTTTTTTTTTTTTTT'],
+      'o1,5': ['TTTTTTTTTTTTTTTT', 'TWWWWW,,,,WWWWWT', 'TWWWWW,,,,WWWWWT', 'TWW,,,,,,,,,,WWT', 'TWW,,T,,,,T,,WWT', 'TWW,,,,,,,,,,WWT', 'TWWWWWWWWWWWWWWT', 'TWWWWWWWWWWWWWWT', 'TWWWWWWWWWWWWWWT', 'TWWWWWWWWWWWWWWT', 'TTTTTTTTTTTTTTTT'],
+      'o2,5': ['TTTTTTTTTTTTTTTT', 'TWWWWWWWWWWWWWWT', 'TWW,,,WWWWWWWWWT', 'TWW,,,WWWWW,,,WT', 'TWWWWWWWWWW,,,WT', 'TWWWWWWWWWWWWWWT', 'TWWWWW,,,,WWWWWT', 'TWWWWW,,,,WWWWWT', 'TWWWWWWWWWWWWWWT', 'TWWWWWWWWWWWWWWT', 'TTTTTTTTTTTTTTTT'],
+      'o3,5': ['TTTTTTTTTTTTTTTT', 'TWWWWWWWWWWWWWWT', 'TWWWW,,,,,,WWWWT', 'TWWWW,RRRR,WWWWT', 'TWWWW,R99R,WWWWT', 'TWWWW,,,,,,WWWWT', 'TWWWW,,,,,,WWWWT', 'TWWWWWWWWWWWWWWT', 'TWWWWWWWWWWWWWWT', 'TWWWWWWWWWWWWWWT', 'TTTTTTTTTTTTTTTT'],
+      'o4,5': ['TTTTTTTTTTTTTTTT', 'TWWWWWWWWWWWWWWT', 'TWWWWWWWWWWWWWWT', 'TWWW,,,,,WWWWWWT', 'TWWW,,T,,WWWWWWT', 'TWWW,,,,,WWWWWWT', 'TWWWWWWWWWW,,,WT', 'TWWWWWWWWWW,,,WT', 'TWWWWWWWWWWWWWWT', 'TWWWWWWWWWWWWWWT', 'TTTTTTTTTTTTTTTT'],
+      'o5,5': ['TTTTTTTTTTTTTTTT', 'TWWWWWWWWWWWWWWT', 'TWW,,,,,,,,,WWWT', 'TWW,MMM,,,,,WWWT', 'TWW,M,M,,T,,WWWT', 'TWW,MMM,,,,,WWWT', 'TWW,,,,,,,,,WWWT', 'TWWWWWWWWWWWWWWT', 'TWWWWWWWWWWWWWWT', 'TWWWWWWWWWWWWWWT', 'TTTTTTTTTTTTTTTT'],
+      'j1,1': ['######MMMM######', '#______________#', '#__##______##__#', '#______________#', '#______________#', '#____######____#', '#______________#', '#______________#', '#__##______##__#', '#______________#', '######____######'],
+      'l1,1': ['######KKKK######', '#______________#', '#WWWWWWWWWWWWWW#', '#WWWWWWWWWWWWWW#', '#WWWWWWWWWWWWWW#', '#WWWWWWWWWWWWWW#', '#______________#', '#__#________#__#', '#______________#', '#______________#', '######____######'],
+      'j1,2': HALL, 'j0,2': LEFT, 'j2,2': RIGHT, 'j1,0': PLAIN,
+      'k1,2': HALL, 'k0,2': LEFT, 'k2,2': RIGHT, 'k1,0': PLAIN,
+      'l1,2': HALL, 'l0,2': LEFT, 'l2,2': RIGHT,
+      // mine abandonnée (bonus)
+      'h1,2': HALL, 'h0,2': LEFT, 'h2,2': RIGHT,
+      'h1,1': ['######KKKK######', '#______________#', '#______P_______#', '#______________#', '#VVVVVVVVVVVVVV#', '#VVVVVVVVVVVVVV#', '#VVVVVVVVVVVVVV#', '#______________#', '#__#________#__#', '#______________#', '######____######'],
+      'h1,0': PLAIN,
+      // château noir (final)
+      'i1,2': HALL, 'i0,2': LEFT, 'i2,2': RIGHT,
+      'i1,1': ['######XXXX######', '#______________#', '#__#________#__#', '#______________#', '_______##_______', '_______##_______', '_______##_______', '#______________#', '#__#________#__#', '#______________#', '######____######'],
+      'i0,1': ['################', '#______________#', '#_##__##__##___#', '#______________#', '#__C____________', '#_______________', '#_______________', '#______________#', '#_##__##__##___#', '#______________#', '################'],
+      'i2,1': ['################', '#______________#', '#_##__##__##___#', '#______________#', '_____________C_#', '_______________#', '_______________#', '#______________#', '#_##__##__##___#', '#______________#', '################'],
+      'i1,0': PLAIN,
+      // grottes secrètes
+      's0,0': CAVE, 's1,0': CAVE2, 's2,0': CAVE, 's3,0': CAVE2
     };
+    SCREENS['k1,1'] = SCREENS['g1,1']; SCREENS['l1,0'] = SCREENS['e1,0'];
     var NAMES = { 'o0,0': 'Forêt du nord', 'o1,0': 'La montagne', 'o2,0': 'Pic de l\'est', 'o3,0': 'Les falaises', 'o0,1': 'La forêt', 'o1,1': 'La croisée', 'o2,1': 'Le lac', 'o3,1': 'Le grand lac',
-      'o0,2': 'La prairie', 'o1,2': 'Le village', 'o2,2': 'Les ruines', 'o3,2': 'Le marais', 'o0,3': 'Le plateau', 'o1,3': 'La plage', 'o2,3': 'Le désert', 'o3,3': 'Le volcan' };
-    var DNAME = { d: 'Donjon de la montagne', e: 'Temple du lac', f: 'Caverne de feu', g: 'Tour du ciel' };
-    var ROOM = { '1,2': 'le hall', '0,2': 'salle ouest', '2,2': 'salle est', '1,1': 'salle du défi', '0,1': 'la crypte', '1,0': 'repaire du boss' };
-    var BOSSN = { d: 'Gromar, le roi des ogres', e: 'le serpent de mer', f: 'le dragon de lave', g: 'le sorcier Malvort' };
-    var CHESTS = { 'o0,0': 'g30', 'o2,0': 'coeur', 'o3,0': 'coeur', 'o2,1': 'g50', 'd0,2': 'cle', 'd2,2': 'arc', 'd0,1': 'grandecle', 'e0,2': 'cle', 'e2,2': 'bottes', 'f0,2': 'cle', 'f2,2': 'bombes', 'g0,2': 'cle', 'g2,2': 'grappin' };
-    var FOES = { 'o0,0': ['slime', 'slime', 'slime', 'bat'], 'o1,0': ['kn', 'kn'], 'o2,0': ['kn', 'kn', 'bat', 'bat'], 'o3,0': ['kn', 'kn', 'bat'], 'o0,1': ['slime', 'slime', 'slime', 'slime'], 'o1,1': ['slime', 'slime'],
-      'o2,1': ['bat', 'bat', 'bat'], 'o3,1': ['slime', 'bat', 'bat'], 'o0,2': ['slime', 'slime'], 'o2,2': ['kn', 'kn', 'kn'], 'o3,2': ['slime', 'slime', 'slime', 'slime', 'bat'], 'o0,3': ['kn', 'kn', 'kn'], 'o1,3': ['slime', 'slime'], 'o2,3': ['kn', 'bat', 'bat'], 'o3,3': ['kn', 'kn', 'bat', 'bat'],
+      'o0,2': 'La prairie', 'o1,2': 'Le village', 'o2,2': 'Les ruines', 'o3,2': 'Le marais', 'o0,3': 'Le plateau', 'o1,3': 'La plage', 'o2,3': 'Le désert', 'o3,3': 'Le volcan',
+      'o4,0': 'Col enneigé', 'o5,0': 'Sommet glacé', 'o4,1': 'Cabane de l\'ermite', 'o5,1': 'Lac gelé', 'o4,2': 'Marais hanté', 'o5,2': 'Marais profond', 'o4,3': 'Le cimetière', 'o5,3': 'Le manoir',
+      'o0,4': 'Jungle de l\'ouest', 'o1,4': 'Camp du capitaine', 'o2,4': 'Jungle profonde', 'o3,4': 'Ruines de la jungle', 'o4,4': 'Bord du marais', 'o5,4': 'Jungle de l\'est',
+      'o0,5': 'Île du nord-ouest', 'o1,5': 'Île aux crabes', 'o2,5': 'Les îlots', 'o3,5': 'Île du temple', 'o4,5': 'Île aux palmiers', 'o5,5': 'Île du bout du monde' };
+    var DNAME = { d: 'Donjon de la montagne', e: 'Temple du lac', f: 'Caverne de feu', g: 'Tour du ciel', h: 'Mine abandonnée', i: 'Château noir', j: 'Grotte de glace', k: 'Manoir hanté', l: 'Temple englouti', s: 'Grotte secrète' };
+    var ROOM = { '1,2': 'le hall', '0,2': 'salle ouest', '2,2': 'salle est', '1,1': 'salle du défi', '0,1': 'salle ouest', '2,1': 'salle est', '1,0': 'repaire du boss' };
+    var BOSSN = { d: 'Gromar, le roi des ogres', e: 'le serpent de mer', f: 'le dragon de lave', g: 'le mage des glaces', h: 'le golem de pierre', i: 'le sorcier Malvort', j: 'le yéti', k: 'le spectre', l: 'la pieuvre géante' };
+    var CHESTS = { 'o0,0': 'g30', 'o2,0': 'coeur', 'o3,0': 'coeur', 'o2,1': 'g50', 'd0,2': 'cle', 'd2,2': 'arc', 'd0,1': 'grandecle', 'e0,2': 'cle', 'e2,2': 'bottes', 'f0,2': 'cle', 'f2,2': 'bombes',
+      'g0,2': 'cle', 'g2,2': 'grappin', 'h0,2': 'cle', 'h2,2': 'g150', 'i0,2': 'cle', 'i2,2': 'g100', 'i0,1': 'grandecle', 'i2,1': 'coeur', 's0,0': 'frag:f2', 's2,0': 'frag:f6',
+      'j0,2': 'cle', 'j2,2': 'gants', 'k0,2': 'cle', 'k2,2': 'bouclier', 'l0,2': 'cle', 'l2,2': 'g200', 'o4,0': 'g60', 'o5,2': 'coeur', 'o4,3': 'g100', 'o0,4': 'g60', 'o3,4': 'g80', 'o0,5': 'g100' };
+    var FOES = { 'o0,0': ['slime', 'slime', 'slime', 'bat'], 'o1,0': ['kn', 'kn'], 'o2,0': ['kn', 'kn', 'bat', 'bat'], 'o3,0': ['kn', 'skel', 'bat'], 'o0,1': ['slime', 'slime', 'slime', 'slime'], 'o1,1': ['slime', 'slime'],
+      'o2,1': ['bat', 'bat', 'bat'], 'o3,1': ['slime', 'bat', 'bat'], 'o0,2': ['slime', 'slime'], 'o2,2': ['kn', 'kn', 'kn'], 'o3,2': ['slime', 'slime', 'slime', 'slime', 'bat'], 'o0,3': ['kn', 'skel', 'skel'], 'o1,3': ['slime', 'slime'], 'o2,3': ['skel', 'bat', 'bat', 'skel'], 'o3,3': ['kn', 'kn', 'bat', 'bat'],
       'd1,2': ['slime', 'slime', 'slime'], 'd0,2': ['slime', 'slime', 'bat', 'bat'], 'd2,2': ['bat', 'bat', 'bat', 'bat'], 'd1,1': ['kn', 'kn'], 'd0,1': ['kn', 'kn', 'kn'], 'd1,0': ['ogre'],
       'e1,2': ['slime', 'slime', 'slime'], 'e0,2': ['bat', 'bat', 'bat'], 'e2,2': ['slime', 'slime', 'kn'], 'e1,1': ['bat', 'bat', 'bat'], 'e1,0': ['serpent'],
       'f1,2': ['kn', 'kn', 'bat'], 'f0,2': ['kn', 'kn', 'kn'], 'f2,2': ['bat', 'bat', 'bat', 'bat'], 'f1,1': ['kn', 'kn', 'bat', 'bat'], 'f1,0': ['dragon'],
-      'g1,2': ['kn', 'kn', 'kn'], 'g0,2': ['kn', 'bat', 'bat', 'bat'], 'g2,2': ['kn', 'kn', 'bat', 'bat'], 'g1,1': ['bat', 'bat', 'bat', 'bat'], 'g1,0': ['sorcier'] };
-    var FD = { slime: { hp: 2, sp: 55, r: 15, col: '#66bb6a' }, bat: { hp: 1, sp: 95, r: 13, col: '#7e57c2' }, kn: { hp: 4, sp: 72, r: 17, col: '#78909c' },
-      ogre: { hp: 22, sp: 62, r: 40, col: '#8d6e63', boss: 1 }, serpent: { hp: 18, sp: 0, r: 34, col: '#26a69a', boss: 1 }, dragon: { hp: 26, sp: 110, r: 42, col: '#e64a19', boss: 1 }, sorcier: { hp: 30, sp: 0, r: 26, col: '#6a1b9a', boss: 1 } };
-    var HPM = { o: 1, d: 1, e: 1.3, f: 1.6, g: 2 };
-    var ENT = { '1': 'd', '2': 'e', '3': 'f', '4': 'g' };
-    var EXIT = { d: ['o', 1, 0, 8, 3.4], e: ['o', 3, 1, 5, 4.5], f: ['o', 3, 3, 8, 6.4], g: ['o', 0, 3, 7, 6.5] };
-    var DCOL = { d: ['#5d6475', '#565d6d', '#2f3542', '#3d4455'], e: ['#4d7a85', '#47727c', '#1f4a52', '#2c5c66'], f: ['#7a4a40', '#73443a', '#3e1f1a', '#57302a'], g: ['#5e4d85', '#57477c', '#2e2547', '#40335f'] };
+      'g1,2': ['kn', 'kn', 'kn'], 'g0,2': ['kn', 'bat', 'bat', 'bat'], 'g2,2': ['kn', 'kn', 'bat', 'bat'], 'g1,1': ['bat', 'bat', 'bat', 'bat'], 'g1,0': ['mage'],
+      'h1,2': ['skel', 'skel', 'bat'], 'h0,2': ['skel', 'skel', 'skel'], 'h2,2': ['kn', 'skel', 'bat', 'bat'], 'h1,1': ['bat', 'bat', 'bat'], 'h1,0': ['golem'],
+      'i1,2': ['skel', 'skel', 'kn', 'kn'], 'i0,2': ['skel', 'skel', 'skel', 'bat'], 'i2,2': ['kn', 'kn', 'skel', 'skel'], 'i1,1': ['skel', 'skel', 'kn', 'bat', 'bat'], 'i0,1': ['kn', 'kn', 'skel', 'skel'], 'i2,1': ['skel', 'skel', 'skel', 'skel'], 'i1,0': ['malvort'],
+      's1,0': ['bat', 'bat'], 's3,0': ['plante', 'bat'],
+      'o4,0': ['loup', 'loup', 'bat'], 'o5,0': ['loup', 'loup', 'loup'], 'o4,1': ['loup'], 'o5,1': ['loup', 'loup', 'bat'], 'o4,2': ['fantome', 'slime'], 'o5,2': ['fantome', 'fantome', 'slime'], 'o4,3': ['fantome', 'fantome', 'fantome', 'skel'], 'o5,3': ['fantome', 'fantome', 'skel'],
+      'o0,4': ['plante', 'plante', 'slime'], 'o1,4': ['crabe', 'crabe'], 'o2,4': ['plante', 'plante', 'bat'], 'o3,4': ['plante', 'plante', 'plante', 'kn'], 'o4,4': ['plante', 'fantome', 'slime'], 'o5,4': ['plante', 'plante', 'loup'],
+      'o0,5': ['crabe'], 'o1,5': ['crabe', 'crabe'], 'o2,5': ['crabe'], 'o3,5': ['crabe', 'crabe'], 'o4,5': ['crabe'], 'o5,5': ['crabe', 'crabe'],
+      'j1,2': ['loup', 'loup', 'bat'], 'j0,2': ['loup', 'loup', 'skel'], 'j2,2': ['kn', 'kn', 'loup', 'bat'], 'j1,1': ['loup', 'loup', 'loup', 'bat'], 'j1,0': ['yeti'],
+      'k1,2': ['fantome', 'fantome', 'skel'], 'k0,2': ['fantome', 'fantome', 'fantome'], 'k2,2': ['skel', 'skel', 'fantome'], 'k1,1': ['bat', 'bat', 'fantome', 'fantome'], 'k1,0': ['spectre'],
+      'l1,2': ['crabe', 'crabe', 'slime'], 'l0,2': ['crabe', 'crabe', 'plante'], 'l2,2': ['plante', 'plante', 'crabe'], 'l1,1': ['bat', 'bat', 'bat'], 'l1,0': ['pieuvre'] };
+    var FD = { slime: { hp: 2, sp: 55, r: 15, col: '#66bb6a', xp: 2 }, bat: { hp: 1, sp: 95, r: 13, col: '#7e57c2', xp: 2 }, kn: { hp: 4, sp: 72, r: 17, col: '#78909c', xp: 4 }, skel: { hp: 6, sp: 70, r: 16, col: '#eceff1', xp: 6 },
+      ogre: { hp: 30, sp: 62, r: 40, col: '#8d6e63', boss: 1, xp: 40 }, serpent: { hp: 28, sp: 0, r: 34, col: '#26a69a', boss: 1, xp: 50 }, dragon: { hp: 36, sp: 110, r: 42, col: '#e64a19', boss: 1, xp: 60 },
+      mage: { hp: 44, sp: 0, r: 26, col: '#4fc3f7', boss: 1, xp: 70 }, golem: { hp: 60, sp: 45, r: 44, col: '#8d8d8d', boss: 1, xp: 90 }, malvort: { hp: 90, sp: 0, r: 30, col: '#6a1b9a', boss: 1, xp: 150 },
+      loup: { hp: 3, sp: 125, r: 15, col: '#90a4ae', xp: 4 }, fantome: { hp: 3, sp: 70, r: 15, col: '#e0f7fa', xp: 4 }, plante: { hp: 5, sp: 0, r: 17, col: '#7cb342', xp: 5 }, crabe: { hp: 4, sp: 110, r: 15, col: '#ef5350', xp: 4 },
+      yeti: { hp: 55, sp: 60, r: 40, col: '#e3f2fd', boss: 1, xp: 80 }, spectre: { hp: 60, sp: 0, r: 26, col: '#b39ddb', boss: 1, xp: 90 }, pieuvre: { hp: 50, sp: 0, r: 36, col: '#ec407a', boss: 1, xp: 90 } };
+    var BONUS = { h: 1, j: 1, k: 1, l: 1 };
+    var HPM = { o: 1, d: 1, e: 1.3, f: 1.6, g: 2, h: 2.4, i: 2.8, j: 2.2, k: 2.4, l: 2.6, s: 1 };
+    var DMG = { o: 1, d: 1, e: 1, f: 2, g: 2, h: 2, i: 2, j: 2, k: 2, l: 2, s: 1 };
+    var ENT = { '1': 'd', '2': 'e', '3': 'f', '4': 'g', '5': 'h', '6': 'i', '7': 'j', '8': 'k', '9': 'l' };
+    var EXIT = { d: ['o', 1, 0, 8, 3.4], e: ['o', 3, 1, 5, 4.5], f: ['o', 3, 3, 8, 6.4], g: ['o', 0, 3, 7, 6.5], h: ['o', 3, 0, 12, 3.5], i: ['o', 2, 3, 8, 6.5], j: ['o', 5, 0, 8, 3.4], k: ['o', 5, 3, 8, 5.6], l: ['o', 3, 5, 8, 5.6] };
+    var CAVES = { 'o2,2': 's0,0', 'o0,1': 's1,0', 'o2,3': 's2,0', 'o2,4': 's3,0' };
+    var DCOL = { d: ['#5d6475', '#565d6d', '#2f3542', '#3d4455'], e: ['#4d7a85', '#47727c', '#1f4a52', '#2c5c66'], f: ['#7a4a40', '#73443a', '#3e1f1a', '#57302a'], g: ['#5e4d85', '#57477c', '#2e2547', '#40335f'],
+      h: ['#6b5b47', '#645542', '#33291d', '#4a3c2b'], i: ['#3a2f3f', '#342a39', '#140f17', '#2a1f2e'], j: ['#6f8fa8', '#68879f', '#2c4558', '#3d5a70'], k: ['#4f4560', '#493f59', '#1d1726', '#302640'], l: ['#3f6f68', '#396761', '#163631', '#244a44'], s: ['#5a5148', '#544c43', '#2b2621', '#3d3630'] };
     var SHOP = [{ tx: 2, n: 'Cœur', p: 5, t: 'coeur' }, { tx: 3, n: 'Bombes', p: 15, t: 'bombes' }, { tx: 4, n: 'Potion', p: 25, t: 'potion' }];
-    var SOLID = 'TRWHBCcLOXE#KVP';
-    var F, S, key, map, cache, foes, arrows, items, fire, P, sticks, btnDown, swing, msg, msgT, fadeT, won, crystal, t, bombs, booms, hook, shopT;
-    function newSave() { return { area: 'o', sx: 1, sy: 2, px: 7.5 * TS, py: 6.5 * TS, hp: 6, max: 6, gems: 0, keys: 0, big: false, bow: false, boots: false, hasBombs: false, bombs: 0, hook: false, chests: {}, open: {}, beaten: {}, taken: {}, crys: 0, vis: {}, talked: false, v: 2 }; }
+    var SWORDS = [{ n: 'Épée de bois', d: 1 }, { n: 'Épée de fer', d: 2, p: 60 }, { n: 'Épée d\'acier', d: 3, p: 160 }, { n: 'Épée de cristal', d: 4, p: 320, c: 2 }, { n: 'Épée étoile', d: 6 }];
+    var ARMORS = [{ n: 'Tunique', b: 0 }, { n: 'Armure de cuir', b: 0.25, p: 50 }, { n: 'Cotte de mailles', b: 0.45, p: 150 }, { n: 'Armure de plates', b: 0.6, p: 300, c: 3 }];
+    // objets cachés : fragments d'étoile, perles, poules, chat
+    var LOOT = [
+      { id: 'f4', k: 'o1,3', x: 8, y: 9, t: 'frag' }, { id: 'f5', k: 's1,0', x: 10, y: 4, t: 'frag' }, { id: 'f7', k: 'f2,2', x: 2, y: 9, t: 'frag' }, { id: 'f8', k: 'o3,0', x: 14, y: 1, t: 'frag' },
+      { id: 'p1', k: 'o2,1', x: 6, y: 3, t: 'perle' }, { id: 'p2', k: 'o3,1', x: 9, y: 5, t: 'perle' }, { id: 'p3', k: 'o3,2', x: 2, y: 2, t: 'perle' },
+      { id: 'c1', k: 'o0,0', x: 6, y: 8, t: 'poule' }, { id: 'c2', k: 'o0,2', x: 7, y: 5, t: 'poule' }, { id: 'c3', k: 'o2,2', x: 8, y: 5, t: 'poule' }, { id: 'c4', k: 'o3,2', x: 12, y: 8, t: 'poule' }, { id: 'c5', k: 'o1,3', x: 12, y: 6, t: 'poule' },
+      { id: 'chat', k: 's1,0', x: 6, y: 4, t: 'chat' },
+      { id: 'g1', k: 'o4,0', x: 12, y: 1, t: 'givre' }, { id: 'g2', k: 'o5,1', x: 12, y: 7, t: 'givre' }, { id: 'g3', k: 'o5,1', x: 6, y: 3, t: 'givre' },
+      { id: 'x1', k: 'o0,5', x: 5, y: 5, t: 'piece' }, { id: 'x2', k: 'o2,5', x: 12, y: 3, t: 'piece' }, { id: 'x3', k: 'o4,5', x: 12, y: 6, t: 'piece' }, { id: 'x4', k: 'o5,5', x: 5, y: 4, t: 'piece' },
+      { id: 'tom', k: 's3,0', x: 8, y: 4, t: 'tom' }
+    ];
+    var UNDER = { 'o0,0': 'f1', 'o3,2': 'f3' };
+    var NPC = [
+      { id: 'rose', n: 'Mme Rose', k: 'o1,2', x: 1.5, y: 7.5, col: '#f06292' }, { id: 'leo', n: 'Léo', k: 'o1,2', x: 4.5, y: 7.5, col: '#ffca28' },
+      { id: 'peche', n: 'Pêcheur', k: 'o1,2', x: 11.5, y: 7.5, col: '#4db6ac' }, { id: 'garde', n: 'Garde', k: 'o1,2', x: 14.5, y: 7.5, col: '#78909c' },
+      { id: 'coll', n: 'Mme Lune', k: 'o1,2', x: 6.5, y: 7.5, col: '#9575cd' }, { id: 'sol', n: 'Mme Sol', k: 'o1,2', x: 10.5, y: 7.5, col: '#ffb74d' },
+      { id: 'ermite', n: 'L\'ermite', k: 'o4,1', x: 7.5, y: 4.5, col: '#eceff1' }, { id: 'sorc', n: 'Sorcière Mira', k: 'o4,2', x: 8.5, y: 4.5, col: '#8e24aa' },
+      { id: 'cap', n: 'Capitaine', k: 'o1,4', x: 8, y: 4.5, col: '#1565c0' }
+    ];
+    var QUESTS = [
+      { id: 'rose', n: 'Les poules de Mme Rose', need: 5, cnt: function () { return cntGot('poule'); }, rew: 'g80', ask: 'Mme Rose : Mes 5 poules se sont sauvées partout dans le royaume ! Tu peux me les ramener ?', thx: 'Mme Rose : Mes 5 poules ! Merci ! Voici 80 pierres précieuses.' },
+      { id: 'leo', n: 'Le chat de Léo', need: 1, cnt: function () { return cntGot('chat'); }, rew: 'coeur', ask: 'Léo : Mon chat Moustache est perdu dans la forêt, à l\'ouest... Il adore se cacher sous les buissons !', thx: 'Léo : MOUSTACHE ! Merci ! Prends ce cœur magique, ta vie augmente.' },
+      { id: 'peche', n: 'Les perles du pêcheur', need: 3, cnt: function () { return cntGot('perle'); }, rew: 'g150', ask: 'Pêcheur : Il y a 3 perles au fond de l\'eau du royaume. Avec des bottes de nage, tu pourrais les trouver !', thx: 'Pêcheur : Les 3 perles ! Tiens, 150 pierres précieuses pour toi.' },
+      { id: 'garde', n: 'Le défi du garde', need: 40, cnt: function () { return S.kills; }, rew: 'armure', ask: 'Garde : Les monstres sont partout ! Bats-en 40 et je te donne ma cotte de mailles.', thx: 'Garde : 40 monstres ! Impressionnant. Voici ma cotte de mailles.' },
+      { id: 'coll', n: 'Les fragments d\'étoile', need: 8, cnt: function () { return cntGot('frag'); }, rew: 'etoile', ask: 'Mme Lune : 8 fragments d\'étoile sont cachés dans le royaume : sous des buissons, dans des grottes, au fond de l\'eau... Trouve-les !', thx: 'Mme Lune : Les 8 fragments ! Je t\'ai forgé l\'ÉPÉE ÉTOILE, la plus puissante du royaume !' },
+      { id: 'sol', n: 'Le petit Tom', need: 1, cnt: function () { return cntGot('tom'); }, rew: 'coeur', ask: 'Mme Sol : Mon petit Tom est parti dans la jungle, au sud, et il n\'est pas revenu ! On dit qu\'une grotte se cache derrière de gros rochers...', thx: 'Mme Sol : TOM ! Merci, héros ! Prends ce cœur magique.' },
+      { id: 'ermite', n: 'Les fleurs de givre', need: 3, cnt: function () { return cntGot('givre'); }, rew: 'g200', ask: 'L\'ermite : Brrr... Il me faut 3 fleurs de givre pour ma soupe magique. Une pousse au col, une au milieu du lac gelé et une derrière de gros rochers.', thx: 'L\'ermite : Les 3 fleurs de givre ! Tiens, 200 pierres précieuses.' },
+      { id: 'sorc', n: 'Les fantômes du marais', need: 10, cnt: function () { return S.ghosts || 0; }, rew: 'fee', ask: 'Sorcière Mira : Les fantômes envahissent mon marais ! Chasse-en 10 et je te donne une fée en bouteille.', thx: 'Sorcière Mira : Merci ! Voici une FÉE EN BOUTEILLE : si tu tombes, elle te relève !' },
+      { id: 'cap', n: 'Le trésor du capitaine', need: 4, cnt: function () { return cntGot('piece'); }, rew: 'g300', ask: 'Capitaine : Ma carte au trésor a été déchirée en 4 morceaux, perdus sur les îles du sud ! Avec des bottes de nage, tu pourrais les retrouver.', thx: 'Capitaine : Ma carte au complet ! Voici ma part du trésor : 300 pierres précieuses !' }
+    ];
+    var SOLID = 'TRWHBCcLOXE#KVPJUYZM';
+    var F, S, key, map, cache, foes, arrows, items, fire, P, sticks, btnDown, swing, msg, msgT, fadeT, won, crystal, t, bombs, booms, hook, shopT, journal, dead, finT, lvT;
+    function newSave() { return { area: 'o', sx: 1, sy: 2, px: 7.5 * TS, py: 6.5 * TS, hp: 6, max: 6, gems: 0, keys: 0, big: false, bow: false, boots: false, hasBombs: false, bombs: 0, hook: false, chests: {}, open: {}, beaten: {}, taken: {}, crys: 0, vis: {}, talked: false, lvl: 1, xp: 0, sw: 0, ar: 0, kills: 0, ghosts: 0, got: {}, q: {}, big2: {}, v: 3 }; }
     function fixSave(s) {
-      s.beaten = s.beaten || {}; s.taken = s.taken || {}; s.vis = s.vis || {};
+      s.beaten = s.beaten || {}; s.taken = s.taken || {}; s.vis = s.vis || {}; s.got = s.got || {}; s.q = s.q || {}; s.big2 = s.big2 || {};
       if (s.boss) s.beaten.d = true;
       if (s.won && !s.v) s.taken.d = true;
-      if (s.area === 'd' && s.sx === 1 && s.sy === 0 && s.taken.d) { s.area = 'o'; s.sx = 1; s.sy = 0; s.px = 8 * TS; s.py = 2.6 * TS; }
-      var n = 0; for (var k in s.taken) n++; s.crys = n;
+      if (s.area === 'd' && s.sx === 1 && s.sy === 0 && s.taken.d) { s.area = 'o'; s.sx = 1; s.sy = 0; s.px = 8 * TS; s.py = 3.4 * TS; }
+      var n = 0; for (var k in s.taken) if (!BONUS[k]) n++; s.crys = n;
       if (s.bombs === undefined) s.bombs = 0;
-      s.v = 2; return s;
+      if (!s.lvl) { s.lvl = 1; s.xp = 0; s.sw = 0; s.ar = 0; s.kills = 0; }
+      s.v = 3; return s;
     }
+    function cntGot(tp) { var n = 0; for (var i = 0; i < LOOT.length; i++) if (LOOT[i].t === tp && S.got[LOOT[i].id]) n++; if (tp === 'frag') { if (S.got.f1) n++; if (S.got.f2) n++; if (S.got.f3) n++; if (S.got.f6) n++; } return n; }
+    function swordDmg() { return SWORDS[S.sw].d + Math.floor((S.lvl - 1) / 4); }
+    function need() { return 10 + S.lvl * 12; }
+    function gainXp(n) {
+      S.xp += n;
+      while (S.xp >= need()) { S.xp -= need(); S.lvl++; S.max += 1; S.hp = S.max; lvT = 2; say('NIVEAU ' + S.lvl + ' ! Ta vie augmente' + ((S.lvl - 1) % 4 === 0 ? ' et ton épée frappe plus fort !' : ' !'), 3); }
+    }
+    function region() { if (!S || S.area !== 'o' || !key) return ''; var x = parseInt(key.charAt(1), 10), y = parseInt(key.charAt(3), 10); if (y === 5) return 'mer'; if (y === 4) return 'jungle'; if (x >= 4) return y <= 1 ? 'neige' : 'marais'; return ''; }
     function ground() { return S.area === 'o' ? '.' : '_'; }
     function tileAt(tx, ty) { if (tx < 0 || ty < 0 || tx >= COLS || ty >= ROWS) return null; return map[ty][tx]; }
-    function solidC(c, who) { if (c === null) return false; if (c === 'W' && who === 'p' && S.boots) return false; return SOLID.indexOf(c) >= 0; }
+    function solidC(c, who) { if (c === null) return false; if (c === 'W' && who === 'p' && S.boots) return false; if (c === 'Y' && who === 'p') return false; return SOLID.indexOf(c) >= 0; }
     function solidAt(x, y, who) { return solidC(tileAt(Math.floor(x / TS), Math.floor(y / TS)), who); }
     function boxFree(x, y, h, who) { return !solidAt(x - h, y - h, who) && !solidAt(x + h, y - h, who) && !solidAt(x - h, y + h, who) && !solidAt(x + h, y + h, who); }
     function setTile(tx, ty, c) { var row = map[ty]; map[ty] = row.substr(0, tx) + c + row.substr(tx + 1); cache = null; }
@@ -2340,60 +2437,78 @@ input{font-size:20px;padding:10px;border-radius:10px;border:0;width:240px;text-a
         }
       }
     }
+    function mkFoe(tp, x, y) {
+      var d = FD[tp], hp = d.boss ? d.hp : Math.ceil(d.hp * HPM[S.area]);
+      return { t: tp, x: x, y: y, hp: hp, max: hp, r: d.r, sp: d.sp, col: d.col, boss: d.boss, xp: d.xp, dx: 1, dy: 0, think: 0, kb: 0, kx: 0, ky: 0, hit: 0, ct: 2, ft: 2.5, tt: 1, charge: 0, st: 'under', stT: 1, vis: true, sum: 6, bt: rnd(1, 2.5) };
+    }
     function loadScreen() {
       key = S.area + S.sx + ',' + S.sy;
       map = SCREENS[key].slice();
       edges();
-      var o = S.open[key] || {}, y, x;
+      items = [];
+      var o = S.open[key] || {}, y, x, i;
       for (y = 0; y < ROWS; y++) for (x = 0; x < COLS; x++) {
         var c = map[y].charAt(x);
         if (c === 'C' && S.chests[key]) setTile(x, y, 'c');
         if ((c === 'L' && o.L) || (c === 'O' && o.O) || (c === 'X' && o.X) || (c === 'K' && o.K)) setTile(x, y, ground());
         if (c === 'E' && o.O) setTile(x, y, S.area === 'o' ? 'W' : '_');
+        if (c === 'J' && o.J) setTile(x, y, 'Y');
+        if (c === 'U' && o.U) { setTile(x, y, '.'); if (!S.got[UNDER[key]]) items.push({ x: (x + 0.5) * TS, y: (y + 0.5) * TS, t: 'frag', id: UNDER[key], hx: (x + 0.5) * TS, hy: (y + 0.5) * TS }); }
+        if (c === 'Z' && S.crys >= 4) setTile(x, y, ',');
+        if (c === 'M' && o.M) setTile(x, y, ground());
       }
       S.vis[key] = 1;
-      cache = null; foes = []; arrows = []; items = []; fire = []; crystal = null; bombs = []; booms = []; hook = null;
-      var list = FOES[key] || [], i, A = S.area;
+      cache = null; foes = []; arrows = []; fire = []; crystal = null; bombs = []; booms = []; hook = null;
+      for (i = 0; i < LOOT.length; i++) { var L = LOOT[i]; if (L.k === key && !S.got[L.id]) items.push({ x: (L.x + 0.5) * TS, y: (L.y + 0.5) * TS, t: L.t, id: L.id, hx: (L.x + 0.5) * TS, hy: (L.y + 0.5) * TS }); }
+      var list = FOES[key] || [], A = S.area;
       for (i = 0; i < list.length; i++) {
         var d = FD[list[i]];
         if (d.boss && S.beaten[A]) continue;
         var tries = 0, fx, fy;
         do { fx = rint(2, COLS - 3); fy = rint(2, ROWS - 3); tries++; }
         while (tries < 80 && (SOLID.indexOf(map[fy].charAt(fx)) >= 0 || hyp((fx + 0.5) * TS - P.x, (fy + 0.5) * TS - P.y) < 220));
-        if (d.boss) { fx = 7.5; fy = 3.5; }
-        var hp = d.boss ? d.hp : Math.ceil(d.hp * HPM[A]);
-        foes.push({ t: list[i], x: (fx + 0.5) * TS, y: (fy + 0.5) * TS, hp: hp, max: hp, r: d.r, sp: d.sp, col: d.col, boss: d.boss, dx: 1, dy: 0, think: 0, kb: 0, kx: 0, ky: 0, hit: 0, ct: 2, ft: 2.5, tt: 1, charge: 0, st: 'under', stT: 1, vis: true, sum: 6 });
+        if (d.boss) { fx = 7.5; fy = 3.5; } else if (tries >= 80) continue;
+        foes.push(mkFoe(list[i], (fx + 0.5) * TS, (fy + 0.5) * TS));
       }
-      if (A !== 'o' && S.sx === 1 && S.sy === 0 && S.beaten[A] && !S.taken[A]) crystal = { x: 8 * TS, y: 5.5 * TS };
-      say(A === 'o' ? NAMES[key] : DNAME[A] + ' : ' + ROOM[S.sx + ',' + S.sy], 1.6);
+      if (A !== 'o' && A !== 's' && S.sx === 1 && S.sy === 0 && S.beaten[A] && !S.taken[A] && A !== 'i') crystal = { x: 8 * TS, y: 5.5 * TS, prize: !!BONUS[A] };
+      say(A === 'o' ? NAMES[key] : DNAME[A] + (A === 's' ? '' : ' : ' + ROOM[S.sx + ',' + S.sy]), 1.6);
       fadeT = 0.25;
       S.px = P.x; S.py = P.y; DATA.quest = S; save();
     }
     function say(s, d) { msg = s; msgT = d || 3; }
     function go(dx, dy) {
+      if (S.area === 's') return false;
       var nk = S.area + (S.sx + dx) + ',' + (S.sy + dy);
       if (!SCREENS[nk]) return false;
       S.sx += dx; S.sy += dy;
       if (dx === 1) P.x = 14; if (dx === -1) P.x = VW - 14; if (dy === 1) P.y = 14; if (dy === -1) P.y = ROWS * TS - 14;
       loadScreen(); return true;
     }
-    function warp(area, sx, sy, tx, ty) { S.area = area; S.sx = sx; S.sy = sy; P.x = tx * TS; P.y = ty * TS; hook = null; loadScreen(); }
+    function warp(area, sx, sy, tx, ty) { S.area = area; S.sx = sx; S.sy = sy; P.x = tx * TS; P.y = ty * TS; hook = null; P.pull = null; loadScreen(); }
     function drawTile(c, ch, x, y) {
       var X = x * TS, Y = y * TS, h = TS / 2, A = S.area, dc = DCOL[A];
-      if (A === 'o') { c.fillStyle = (x * 7 + y * 3) % 5 ? '#7cc36b' : '#76bb64'; if (key === 'o2,3') c.fillStyle = '#e3c987'; if (key === 'o3,3' || key === 'o0,3' || key === 'o3,0') c.fillStyle = (x + y) % 3 ? '#a1a07a' : '#9a9973'; }
+      var rg = region();
+      if (A === 'o') { c.fillStyle = (x * 7 + y * 3) % 5 ? '#7cc36b' : '#76bb64'; if (key === 'o2,3') c.fillStyle = '#e3c987'; if (key === 'o3,3' || key === 'o0,3' || key === 'o3,0') c.fillStyle = (x + y) % 3 ? '#a1a07a' : '#9a9973';
+        if (rg === 'neige') c.fillStyle = (x + y) % 3 ? '#e8eef5' : '#dde6ef'; else if (rg === 'marais') c.fillStyle = (x * 3 + y) % 4 ? '#5b7552' : '#54704c'; else if (rg === 'jungle') c.fillStyle = (x * 7 + y * 3) % 5 ? '#4e9b48' : '#47913f'; else if (rg === 'mer') c.fillStyle = '#d9c08f'; }
       else c.fillStyle = (x + y) % 2 ? dc[0] : dc[1];
       c.fillRect(X, Y, TS, TS);
       if (ch === ',') { c.fillStyle = '#d9c08f'; c.fillRect(X, Y, TS, TS); }
       else if (ch === 'F') { circle(c, X + 12, Y + 14, 4, '#fff176'); circle(c, X + 32, Y + 30, 4, '#f48fb1'); circle(c, X + 20, Y + 38, 3, '#fff'); }
+      else if (ch === 'T' && rg === 'neige') { c.fillStyle = '#6d4c41'; c.fillRect(X + 20, Y + 34, 8, 12); c.fillStyle = '#2e5d3a'; c.beginPath(); c.moveTo(X + h, Y + 2); c.lineTo(X + 42, Y + 36); c.lineTo(X + 6, Y + 36); c.fill(); c.fillStyle = '#fff'; c.beginPath(); c.moveTo(X + h, Y + 2); c.lineTo(X + 32, Y + 16); c.lineTo(X + 16, Y + 16); c.fill(); }
+      else if (ch === 'T' && rg === 'marais') { c.strokeStyle = '#4e4a45'; c.lineWidth = 5; c.beginPath(); c.moveTo(X + h, Y + 46); c.lineTo(X + h, Y + 10); c.moveTo(X + h, Y + 24); c.lineTo(X + 10, Y + 12); c.moveTo(X + h, Y + 18); c.lineTo(X + 38, Y + 6); c.stroke(); }
+      else if (ch === 'T' && (rg === 'jungle' || rg === 'mer')) { c.strokeStyle = '#8d6e63'; c.lineWidth = 6; c.beginPath(); c.moveTo(X + 20, Y + 46); c.quadraticCurveTo(X + 28, Y + 26, X + h, Y + 12); c.stroke(); c.fillStyle = '#2e7d32'; for (var pk = 0; pk < 5; pk++) { var pa = pk * 1.26 - 0.3; c.beginPath(); c.ellipse ? c.ellipse(X + h + Math.cos(pa) * 12, Y + 12 + Math.sin(pa) * 7, 13, 5, pa, 0, TAU) : c.arc(X + h + Math.cos(pa) * 12, Y + 12, 8, 0, TAU); c.fill(); } }
       else if (ch === 'T') { c.fillStyle = '#6d4c41'; c.fillRect(X + 19, Y + 28, 10, 18); circle(c, X + h, Y + 20, 20, '#2e7d32'); circle(c, X + h - 6, Y + 14, 9, '#388e3c'); }
       else if (ch === 'R') { c.fillStyle = '#8d8d8d'; rr(c, X + 3, Y + 6, TS - 6, TS - 9, 12); c.fill(); c.fillStyle = '#a5a5a5'; rr(c, X + 9, Y + 9, 18, 10, 5); c.fill(); }
       else if (ch === 'K') { c.fillStyle = '#8d8d8d'; rr(c, X + 3, Y + 6, TS - 6, TS - 9, 8); c.fill(); c.strokeStyle = '#3e3e3e'; c.lineWidth = 3; c.beginPath(); c.moveTo(X + 14, Y + 10); c.lineTo(X + 24, Y + 24); c.lineTo(X + 18, Y + 32); c.lineTo(X + 30, Y + 42); c.stroke(); }
-      else if (ch === 'W') { c.fillStyle = A === 'f' ? '#ff7043' : '#29b6f6'; c.fillRect(X, Y, TS, TS); c.strokeStyle = 'rgba(255,255,255,0.4)'; c.lineWidth = 2; c.beginPath(); c.moveTo(X + 8, Y + 16); c.lineTo(X + 18, Y + 12); c.lineTo(X + 28, Y + 16); c.stroke(); }
+      else if (ch === 'M') { circle(c, X + h, Y + h + 2, 21, '#6d5a4b'); circle(c, X + h - 6, Y + h - 5, 8, '#8d7a6b'); c.strokeStyle = '#4e3f34'; c.lineWidth = 2; c.beginPath(); c.moveTo(X + 30, Y + 14); c.lineTo(X + 26, Y + 30); c.stroke(); }
+      else if (ch === 'W') { c.fillStyle = A === 'f' ? '#ff7043' : rg === 'marais' ? '#3e5f4b' : rg === 'neige' ? '#8fd3f0' : '#29b6f6'; c.fillRect(X, Y, TS, TS); c.strokeStyle = 'rgba(255,255,255,0.4)'; c.lineWidth = 2; c.beginPath(); c.moveTo(X + 8, Y + 16); c.lineTo(X + 18, Y + 12); c.lineTo(X + 28, Y + 16); c.stroke(); }
       else if (ch === 'V') { c.fillStyle = '#0b0b14'; c.fillRect(X, Y, TS, TS); c.fillStyle = 'rgba(255,255,255,0.06)'; c.fillRect(X, Y, TS, 6); }
       else if (ch === 'P') { c.fillStyle = '#6d4c41'; c.fillRect(X + 18, Y + 6, 12, 38); circle(c, X + h, Y + 10, 9, '#ffca28'); circle(c, X + h, Y + 10, 4, '#6d4c41'); }
-      else if (ch === 'B') { circle(c, X + h, Y + h + 2, 19, '#43a047'); circle(c, X + h - 7, Y + h - 4, 7, '#66bb6a'); circle(c, X + h + 8, Y + h + 4, 6, '#66bb6a'); }
+      else if (ch === 'B' || ch === 'J' || ch === 'U') { circle(c, X + h, Y + h + 2, 19, '#43a047'); circle(c, X + h - 7, Y + h - 4, 7, '#66bb6a'); circle(c, X + h + 8, Y + h + 4, 6, '#66bb6a'); }
+      else if (ch === 'Y') { c.fillStyle = '#111'; c.beginPath(); if (c.ellipse) c.ellipse(X + h, Y + h + 4, 18, 13, 0, 0, TAU); else c.arc(X + h, Y + h, 16, 0, TAU); c.fill(); }
+      else if (ch === 'Z') { c.fillStyle = '#d9c08f'; c.fillRect(X, Y, TS, TS); c.fillStyle = 'rgba(156,39,176,0.55)'; c.fillRect(X, Y, TS, TS); c.strokeStyle = '#e1bee7'; c.lineWidth = 2; c.beginPath(); c.moveTo(X, Y + 12); c.lineTo(X + TS, Y + 36); c.stroke(); }
       else if (ch === 'H') { c.fillStyle = '#a1887f'; c.fillRect(X, Y, TS, TS); c.fillStyle = '#c62828'; c.fillRect(X, Y, TS, 16); c.fillStyle = '#5d4037'; c.fillRect(X + 2, Y + 16, 2, TS - 16); }
-      else if (ENT[ch]) { var ec = { '1': '#8d8d8d', '2': '#4fc3f7', '3': '#bf360c', '4': '#9575cd' }[ch]; c.fillStyle = ec; c.fillRect(X, Y, TS, TS); c.fillStyle = '#111'; c.beginPath(); c.arc(X + h, Y + TS, 22, PI, 0); c.fill(); }
+      else if (ENT[ch]) { var ec = { '1': '#8d8d8d', '2': '#4fc3f7', '3': '#bf360c', '4': '#9575cd', '5': '#6d4c41', '6': '#311b92', '7': '#b3e5fc', '8': '#4a148c', '9': '#00897b' }[ch]; c.fillStyle = ec; c.fillRect(X, Y, TS, TS); c.fillStyle = '#111'; c.beginPath(); c.arc(X + h, Y + TS, 22, PI, 0); c.fill(); }
       else if (ch === '#') { c.fillStyle = dc ? dc[2] : '#2f3542'; c.fillRect(X, Y, TS, TS); c.fillStyle = dc ? dc[3] : '#3d4455'; c.fillRect(X + 2, Y + 2, TS - 4, 18); c.fillRect(X + 2, Y + 24, 20, 20); c.fillRect(X + 26, Y + 24, 20, 20); }
       else if (ch === 'L') { c.fillStyle = '#6d4c41'; c.fillRect(X, Y, TS, TS); circle(c, X + h, Y + 20, 6, '#ffd23f'); c.fillStyle = '#ffd23f'; c.fillRect(X + h - 3, Y + 22, 6, 12); }
       else if (ch === 'X') { c.fillStyle = '#8e24aa'; c.fillRect(X, Y, TS, TS); circle(c, X + h, Y + 20, 8, '#ffca28'); c.fillStyle = '#ffca28'; c.fillRect(X + h - 4, Y + 24, 8, 14); }
@@ -2408,37 +2523,44 @@ input{font-size:20px;padding:10px;border-radius:10px;border:0;width:240px;text-a
       for (y = 0; y < ROWS; y++) for (x = 0; x < COLS; x++) drawTile(c, map[y].charAt(x), x, y);
     }
     function faceVec() { return P.f === 'u' ? [0, -1] : P.f === 'd' ? [0, 1] : P.f === 'l' ? [-1, 0] : [1, 0]; }
-    function drop(x, y, rate) { var r = Math.random(); if (r < rate) items.push({ x: x, y: y, t: 'h' }); else if (r < rate * 2.2) items.push({ x: x, y: y, t: 'g' }); else if (S.hasBombs && r < rate * 2.8) items.push({ x: x, y: y, t: 'b' }); }
+    function drop(x, y, rate) { var r = Math.random(); if (r < rate) items.push({ x: x, y: y, t: 'h' }); else if (r < rate * 2.4) items.push({ x: x, y: y, t: 'g', v: S.area === 'o' ? 3 : 5 }); else if (S.hasBombs && r < rate * 3) items.push({ x: x, y: y, t: 'b' }); }
     function hurtFoe(f, dmg, fx, fy) {
       if (f.hit > 0 || f.dead) return;
-      if (f.t === 'serpent' && f.st !== 'up') return;
+      if ((f.t === 'serpent' || f.t === 'pieuvre') && f.st !== 'up') return;
       f.hp -= dmg; f.hit = 0.3; var l = hyp(f.x - fx, f.y - fy) || 1;
       if (!f.boss) { f.kb = 0.18; f.kx = (f.x - fx) / l * 320; f.ky = (f.y - fy) / l * 320; }
       if (f.hp <= 0) {
-        f.dead = true;
+        f.dead = true; gainXp(f.xp || 1);
         if (f.boss) {
-          S.beaten[S.area] = true; crystal = { x: f.t === 'serpent' ? 8 * TS : f.x, y: f.t === 'serpent' ? 5.5 * TS : f.y };
+          S.beaten[S.area] = true;
           for (var i = 0; i < foes.length; i++) foes[i].dead = true;
-          fire = []; say(BOSSN[S.area] + ' est vaincu ! Prends le cristal !', 4); save();
-        } else drop(f.x, f.y, 0.3);
+          fire = [];
+          if (S.area === 'i') { finT = 2.5; say('Malvort est vaincu ! Le royaume est libre !', 4); save(); return; }
+          var wq = f.t === 'serpent' || f.t === 'pieuvre';
+          crystal = { x: wq ? 8 * TS : f.x, y: wq ? 5.5 * TS : f.y, prize: !!BONUS[S.area] };
+          say(BOSSN[S.area] + ' est vaincu ! Prends ' + (BONUS[S.area] ? 'le trésor !' : 'le cristal !'), 4); save();
+        } else { S.kills++; if (f.t === 'fantome') S.ghosts = (S.ghosts || 0) + 1; drop(f.x, f.y, 0.25); }
       }
     }
     function hurtMe(n, fx, fy) {
       if (P.inv > 0 || P.pull) return;
+      if (ARMORS[S.ar].b && Math.random() < ARMORS[S.ar].b) { P.inv = 0.5; P.par = 0.6; return; }
       S.hp -= n; P.inv = 1.1; var l = hyp(P.x - fx, P.y - fy) || 1; P.kb = 0.15; P.kx = (P.x - fx) / l * 300; P.ky = (P.y - fy) / l * 300;
-      if (S.hp <= 0) { S.hp = S.max; DATA.quest = S; save(); if (E.opts) E.opts.go = 'cont'; dead = true; over({ title: 'Tu es tombé...', msg: 'Ne lâche pas ! Rejouer te ramène au début de l\'écran où tu étais.' }); }
+      if (S.hp <= 0 && S.fee > 0) { S.fee--; S.hp = S.max; P.inv = 2; say('Ta fée en bouteille te relève !', 3); save(); return; }
+      if (S.hp <= 0) { S.hp = S.max; DATA.quest = S; save(); if (E.opts) E.opts.go = 'cont'; dead = true; over({ title: 'Tu es tombé...', msg: 'Ne lâche pas ! Rejouer te ramène au début de l\'écran où tu étais. Tu gardes ton niveau et tes objets.' }); }
     }
-    var dead = false;
     function giveChest(tx, ty) {
       var it = CHESTS[key]; if (!it) return; setTile(tx, ty, 'c'); S.chests[key] = true;
-      if (it === 'g30') { S.gems += 30; say('Coffre : 30 pierres précieuses !'); }
-      else if (it === 'g50') { S.gems += 50; say('Coffre : 50 pierres précieuses !'); }
+      if (/^g\d+$/.test(it)) { var n = parseInt(it.slice(1), 10); S.gems += n; say('Coffre : ' + n + ' pierres précieuses !'); }
+      else if (it.indexOf('frag:') === 0) { S.got[it.slice(5)] = true; S.gems += 40; say('Un FRAGMENT D\'ÉTOILE et 40 pierres ! (' + cntGot('frag') + ' sur 8)', 4); }
       else if (it === 'coeur') { S.max += 2; S.hp = S.max; say('Un cœur de plus ! Ta vie augmente.'); }
       else if (it === 'cle') { S.keys++; say('Une petite clé ! Elle ouvre une porte verrouillée.'); }
       else if (it === 'arc') { S.bow = true; say('Tu as trouvé l\'ARC ! Touche le bouton Arc pour tirer.', 4); }
-      else if (it === 'grandecle') { S.big = true; say('La GRANDE CLÉ ! Elle ouvre la porte du boss.', 4); }
+      else if (it === 'grandecle') { S.big2[S.area] = true; if (S.area === 'd') S.big = true; say('La GRANDE CLÉ ! Elle ouvre la porte du boss.', 4); }
       else if (it === 'bottes') { S.boots = true; say('Les BOTTES DE NAGE ! Tu peux maintenant marcher dans l\'eau.', 4); }
       else if (it === 'bombes') { S.hasBombs = true; S.bombs = 10; say('Des BOMBES ! Elles cassent les murs fissurés. Bouton Bombe.', 4); }
+      else if (it === 'gants') { S.gants = true; say('Les GANTS DE FORCE ! Frappe les gros rochers pour les déplacer.', 4); }
+      else if (it === 'bouclier') { S.shield = true; say('Le BOUCLIER MIROIR ! Les tirs qui arrivent de face sont bloqués.', 4); }
       else if (it === 'grappin') { S.hook = true; say('Le GRAPPIN ! Vise un poteau doré pour traverser les trous.', 4); }
       save();
     }
@@ -2446,16 +2568,22 @@ input{font-size:20px;padding:10px;border-radius:10px;border:0;width:240px;text-a
       if (swing > 0 || P.pull) return;
       swing = 0.25;
       var v = faceVec(), hx = P.x + v[0] * 34, hy = P.y + v[1] * 34, i;
-      for (i = 0; i < foes.length; i++) { var f = foes[i]; if (!f.dead && Math.abs(f.x - hx) < 30 + f.r && Math.abs(f.y - hy) < 30 + f.r) hurtFoe(f, 1, P.x, P.y); }
+      for (i = 0; i < foes.length; i++) { var f = foes[i]; if (!f.dead && f.vis !== false && Math.abs(f.x - hx) < 30 + f.r && Math.abs(f.y - hy) < 30 + f.r) hurtFoe(f, swordDmg(), P.x, P.y); }
       var tx = Math.floor(hx / TS), ty = Math.floor(hy / TS), c = tileAt(tx, ty);
       if (c === 'B') { setTile(tx, ty, '.'); drop((tx + 0.5) * TS, (ty + 0.5) * TS, 0.2); }
+      else if (c === 'J') { setTile(tx, ty, 'Y'); (S.open[key] = S.open[key] || {}).J = true; say('Un passage secret caché sous le buisson !'); save(); }
+      else if (c === 'U') { setTile(tx, ty, '.'); (S.open[key] = S.open[key] || {}).U = true; items.push({ x: (tx + 0.5) * TS, y: (ty + 0.5) * TS, t: 'frag', id: UNDER[key], hx: (tx + 0.5) * TS, hy: (ty + 0.5) * TS }); save(); }
+      else if (c === 'M') {
+        if (S.gants) { var om = S.open[key] || (S.open[key] = {}); om.M = true; for (var my = 0; my < ROWS; my++) for (var mx2 = 0; mx2 < COLS; mx2++) if (map[my].charAt(mx2) === 'M') setTile(mx2, my, ground()); say('Avec les gants de force, tu déplaces les rochers !'); save(); }
+        else say('Un gros rocher... Il faudrait beaucoup de force pour le bouger.');
+      }
       else if (c === 'C') giveChest(tx, ty);
       else if (c === 'L' || c === 'X') tryDoor(c);
     }
     function tryDoor(c) {
       var o = S.open[key] || (S.open[key] = {}), y, x;
       if (c === 'L') { if (S.keys > 0) { S.keys--; o.L = true; } else { say('C\'est verrouillé. Il te faut une petite clé.'); return; } }
-      if (c === 'X') { if (S.big) o.X = true; else { say('Une grosse serrure... Il te faut la GRANDE CLÉ.'); return; } }
+      if (c === 'X') { if ((S.area === 'd' && S.big) || S.big2[S.area]) o.X = true; else { say('Une grosse serrure... Il te faut la GRANDE CLÉ de ce donjon.'); return; } }
       for (y = 0; y < ROWS; y++) for (x = 0; x < COLS; x++) if (map[y].charAt(x) === c) setTile(x, y, ground());
       say('La porte s\'ouvre !'); save();
     }
@@ -2472,7 +2600,7 @@ input{font-size:20px;padding:10px;border-radius:10px;border:0;width:240px;text-a
     function explode(b) {
       booms.push({ x: b.x, y: b.y, t: 0.35 });
       var i, f, tx0 = Math.floor(b.x / TS), ty0 = Math.floor(b.y / TS), dx, dy, hitK = false;
-      for (i = 0; i < foes.length; i++) { f = foes[i]; if (!f.dead && hyp(f.x - b.x, f.y - b.y) < 75 + f.r * 0.5) hurtFoe(f, f.t === 'dragon' ? 4 : 2, b.x, b.y); }
+      for (i = 0; i < foes.length; i++) { f = foes[i]; if (!f.dead && f.vis !== false && hyp(f.x - b.x, f.y - b.y) < 75 + f.r * 0.5) hurtFoe(f, f.t === 'dragon' || f.t === 'golem' || f.t === 'yeti' ? 6 : 3 + Math.floor(S.lvl / 4), b.x, b.y); }
       if (hyp(P.x - b.x, P.y - b.y) < 50) hurtMe(1, b.x, b.y);
       for (dy = -1; dy <= 1; dy++) for (dx = -1; dx <= 1; dx++) { var c = tileAt(tx0 + dx, ty0 + dy); if (c === 'K') hitK = true; if (c === 'B') setTile(tx0 + dx, ty0 + dy, '.'); }
       if (hitK) {
@@ -2493,42 +2621,72 @@ input{font-size:20px;padding:10px;border-radius:10px;border:0;width:240px;text-a
       return b;
     }
     function sageText() {
-      if (!S.bow) return 'Le Sage : Le sorcier Malvort a volé les 4 cristaux du village et les a confiés à ses gardiens ! Le premier est dans le donjon de la montagne, au nord. Trouve l\'arc là-bas !';
+      if (!S.bow) return 'Le Sage : Le sorcier Malvort s\'est enfermé dans le Château noir, au désert. Pour briser sa barrière magique, il faut les 4 cristaux gardés par ses serviteurs. Le premier est dans le donjon de la montagne, au nord !';
       if (!S.taken.d) return 'Le Sage : Avec l\'arc, vise l\'œil rouge dans la douve du donjon. Gromar garde le premier cristal.';
       if (!S.taken.e) return 'Le Sage : Le temple du lac est à l\'est. Un œil rouge garde son entrée : vise-le avec l\'arc !';
       if (!S.taken.f) return 'Le Sage : Avec les bottes de nage, traverse l\'eau jusqu\'au volcan, tout au sud-est.';
       if (!S.taken.g) return 'Le Sage : Les bombes cassent les murs fissurés. La tour du ciel est cachée sur le plateau, au sud-ouest.';
-      return 'Le Sage : Tu es un vrai héros !';
+      if (!S.beaten.i) return 'Le Sage : Les 4 cristaux brillent ! La barrière du Château noir, dans le désert, est tombée. Va affronter Malvort ! Prépare-toi bien chez le forgeron.';
+      return 'Le Sage : Tu es le héros du royaume ! Mais il reste des terres à explorer : la neige à l\'est, le marais hanté et les îles du sud.';
     }
-    function collectCrystal() {
+    function giveRew(r) {
+      if (/^g\d+$/.test(r)) S.gems += parseInt(r.slice(1), 10);
+      else if (r === 'coeur') { S.max += 2; S.hp = S.max; }
+      else if (r === 'armure') { if (S.ar < 2) S.ar = 2; }
+      else if (r === 'etoile') S.sw = 4;
+      else if (r === 'fee') S.fee = (S.fee || 0) + 1;
+    }
+    function npcText(n) {
+      var q = null, i; for (i = 0; i < QUESTS.length; i++) if (QUESTS[i].id === n.id) q = QUESTS[i];
+      var c = q.cnt(), st = S.q[q.id];
+      if (st === 2) return n.n + ' : Merci encore, héros !';
+      if (c >= q.need) { S.q[q.id] = 2; giveRew(q.rew); return q.thx; }
+      if (!st) S.q[q.id] = 1;
+      return q.ask + ' (' + Math.min(c, q.need) + ' sur ' + q.need + ')';
+    }
+    function smith() {
+      var s = SWORDS[S.sw + 1], a = ARMORS[S.ar + 1];
+      return [{ tx: 11, it: S.sw < 3 ? s : null, t: 'sw' }, { tx: 13, it: a || null, t: 'ar' }];
+    }
+    function collectCrystal(cr) {
+      if (cr.prize) { var BA = S.area; S.taken[BA] = true; S.max += 2; S.hp = S.max; S.gems += 100; var eh = EXIT[BA]; warp(eh[0], eh[1], eh[2], eh[3], eh[4]); msgT = 4; msg = 'Trésor du donjon : un cœur de plus et 100 pierres précieuses !'; return; }
       S.taken[S.area] = true; S.crys++; S.max += 2; S.hp = S.max;
-      if (S.crys >= 4) {
-        won = true; S.done = true; DATA.quest = S; save();
-        over({ title: 'Victoire !', msg: 'Les 4 cristaux sont de retour au village ! Tu as battu le sorcier Malvort. Bravo, héros ! Pierres précieuses : ' + S.gems + '.', score: S.gems, win: true });
-        return;
-      }
-      var ex = EXIT[S.area];
-      say('Cristal ' + S.crys + ' sur 4 ! Un cœur de plus. Va voir le Sage au village pour la suite.', 5);
-      warp(ex[0], ex[1], ex[2], ex[3], ex[4]); msgT = 5; msg = 'Cristal ' + S.crys + ' sur 4 ! Un cœur de plus. Va voir le Sage au village pour la suite.';
+      var ex = EXIT[S.area], txt2 = S.crys >= 4 ? 'Les 4 cristaux ! La barrière du Château noir, au désert, est tombée !' : 'Cristal ' + S.crys + ' sur 4 ! Un cœur de plus. Va voir le Sage au village pour la suite.';
+      warp(ex[0], ex[1], ex[2], ex[3], ex[4]); msgT = 5; msg = txt2;
+    }
+    function journalLines() {
+      var L = [], i;
+      L.push('Niveau ' + S.lvl + '  (' + S.xp + ' / ' + need() + ' XP)  ·  Monstres battus : ' + S.kills);
+      L.push(SWORDS[S.sw].n + ' (force ' + swordDmg() + ')  ·  ' + ARMORS[S.ar].n);
+      L.push('Cristaux : ' + S.crys + ' sur 4' + (S.beaten.i ? '  ·  Malvort vaincu !' : ''));
+      var ob = []; if (S.bow) ob.push('Arc'); if (S.boots) ob.push('Bottes'); if (S.hasBombs) ob.push('Bombes'); if (S.hook) ob.push('Grappin'); if (S.gants) ob.push('Gants de force'); if (S.shield) ob.push('Bouclier miroir'); if (S.fee) ob.push('Fée x' + S.fee);
+      L.push('Objets : ' + (ob.length ? ob.join(', ') : 'aucun'));
+      L.push('');
+      for (i = 0; i < QUESTS.length; i++) { var q = QUESTS[i], st = S.q[q.id]; if (!st) continue; L.push((st === 2 ? '✓ ' : '• ') + q.n + (st === 2 ? ' (terminée)' : ' : ' + Math.min(q.cnt(), q.need) + ' sur ' + q.need)); }
+      if (L.length === 5) L.push('Parle aux gens du village pour recevoir des quêtes !');
+      return L;
     }
     return {
-      dbg: function () { return { S: S, P: P, key: key, foes: foes, crystal: crystal }; },
+      dbg: function () { return { S: S, P: P, key: key, foes: foes, crystal: crystal, items: items }; },
       id: 'quete', name: 'La Quête de Céd', color: '#c0392b',
-      desc: '4 donjons, 4 boss, 4 cristaux à retrouver !',
+      desc: 'Grande aventure : 36 régions, 9 quêtes, 9 donjons !',
       unit: 'Pierres',
-      options: function () { var c = [['new', 'Nouvelle partie']]; if (DATA.quest && !DATA.quest.done) c.unshift(['cont', 'Continuer ma partie']); return [{ k: 'go', l: 'Partie', c: c }]; },
-      help: 'Pouce gauche : marcher. Épée : frapper, couper les buissons, ouvrir les coffres. Le Sage du village (en bas) te guide. Le marchand vend des cœurs, des bombes et des potions.',
+      options: function () { var c = [['new', 'Nouvelle partie']]; if (DATA.quest) c.unshift(['cont', 'Continuer ma partie']); return [{ k: 'go', l: 'Partie', c: c }]; },
+      help: 'Pouce gauche : marcher. Épée : frapper, couper les buissons, ouvrir les coffres. Parle aux gens du village pour des quêtes. Touche « Journal » en haut pour voir tes quêtes.',
       start: function (o) {
         F = fit(VW, VH);
         S = (o.go === 'cont' && DATA.quest) ? fixSave(DATA.quest) : newSave();
         DATA.quest = S;
         S.hp = S.max;
-        P = { x: S.px, y: S.py, f: 'u', inv: 1, kb: 0, kx: 0, ky: 0, acd: 0, walk: 0, dcd: 0, pull: null };
-        sticks = { mv: null }; btnDown = {}; swing = 0; msgT = 0; won = false; t = 0; dead = false; shopT = 0;
+        P = { x: S.px, y: S.py, f: 'u', inv: 1, kb: 0, kx: 0, ky: 0, acd: 0, walk: 0, dcd: 0, pull: null, par: 0, ntc: 0 };
+        sticks = { mv: null }; btnDown = {}; swing = 0; msgT = 0; won = false; t = 0; dead = false; shopT = 0; journal = false; finT = 0; lvT = 0;
         loadScreen();
-        if (key === 'o1,2' && !S.talked) say('Va parler au Sage, près de la maison en bas !', 4);
+        if (key === 'o1,2' && !S.talked) say('Va parler au Sage, au centre du village, en bas !', 4);
       },
       down: function (id, x, y) {
+        var w = toW(F, x, y);
+        if (journal) { journal = false; return; }
+        if (w.y < TOP && w.x > VW - 200 && w.x < VW - 104) { journal = true; return; }
         var b = btns(), i;
         for (i = 0; i < b.length; i++) if (hyp(x - b[i].x, y - b[i].y) < b[i].r * 1.2) {
           btnDown[id] = b[i].k;
@@ -2539,16 +2697,21 @@ input{font-size:20px;padding:10px;border-radius:10px;border:0;width:240px;text-a
       },
       move: function (id, x, y) { if (sticks.mv && sticks.mv.id === id) { sticks.mv.x = x; sticks.mv.y = y; } },
       up: function (id) { if (sticks.mv && sticks.mv.id === id) sticks.mv = null; delete btnDown[id]; },
-      key: function (k) { if (k === 32) attack(); if (k === 88) shoot(); if (k === 66) placeBomb(); if (k === 71) throwHook(); },
+      key: function (k) { if (k === 32) attack(); if (k === 88) shoot(); if (k === 66) placeBomb(); if (k === 71) throwHook(); if (k === 74) journal = !journal; },
       update: function (dt) {
         var i, j, f;
-        t += dt; if (msgT > 0) msgT -= dt; if (fadeT > 0) fadeT -= dt; if (shopT > 0) shopT -= dt;
-        if (swing > 0) swing -= dt; if (P.inv > 0) P.inv -= dt; if (P.acd > 0) P.acd -= dt; if (P.dcd > 0) P.dcd -= dt;
+        if (journal) return;
+        t += dt; if (msgT > 0) msgT -= dt; if (fadeT > 0) fadeT -= dt; if (shopT > 0) shopT -= dt; if (lvT > 0) lvT -= dt;
+        if (swing > 0) swing -= dt; if (P.inv > 0) P.inv -= dt; if (P.acd > 0) P.acd -= dt; if (P.dcd > 0) P.dcd -= dt; if (P.par > 0) P.par -= dt; if (P.ntc > 0) P.ntc -= dt;
+        if (finT > 0) {
+          finT -= dt;
+          if (finT <= 0) { won = true; S.fin = true; DATA.quest = S; save(); over({ title: 'Victoire finale !', msg: 'Tu as vaincu Malvort et sauvé le royaume ! Niveau ' + S.lvl + ', ' + S.kills + ' monstres battus, ' + cntGot('frag') + ' fragments d\'étoile sur 8. Bravo, héros !', score: S.gems, win: true }); }
+          return;
+        }
         for (var bk in btnDown) if (btnDown[bk] === 'bow') shoot();
         var mx = 0, my = 0, h = 13;
         if (sticks.mv) { var dx = sticks.mv.x - sticks.mv.bx, dy = sticks.mv.y - sticks.mv.by, l = hyp(dx, dy); if (l > 8) { var k2 = Math.min(1, l / 50); mx = dx / l * k2; my = dy / l * k2; } }
         if (KEYS[37]) mx = -1; if (KEYS[39]) mx = 1; if (KEYS[38]) my = -1; if (KEYS[40]) my = 1;
-        // grappin
         if (hook) {
           if (hook.st === 'out') {
             hook.x += hook.vx * dt; hook.y += hook.vy * dt; hook.d += 640 * dt;
@@ -2581,29 +2744,59 @@ input{font-size:20px;padding:10px;border-radius:10px;border:0;width:240px;text-a
           P.x = clamp(P.x, h, VW - h); P.y = clamp(P.y, h, ROWS * TS - h);
         }
         var here = tileAt(Math.floor(P.x / TS), Math.floor(P.y / TS));
-        if (ENT[here]) { warp(ENT[here], 1, 2, 8, 8.5); return; }
-        if (here === 'Q') { var ex = EXIT[S.area]; P.f = 'd'; warp(ex[0], ex[1], ex[2], ex[3], ex[4]); return; }
+        if (ENT[here] && (mx || my)) { warp(ENT[here], 1, 2, 8, 8.5); return; }
+        if (here === 'Y' && (mx || my)) { var cv = CAVES[key], fv = faceVec(); S.ret = { sx: S.sx, sy: S.sy, x: (P.x - fv[0] * 40) / TS, y: (P.y - fv[1] * 40) / TS }; warp('s', parseInt(cv.charAt(1), 10), 0, 8, 8.5); return; }
+        if (here === 'Q' && (mx || my)) {
+          if (S.area === 's') { var r2 = S.ret || { sx: 1, sy: 2, x: 7.5, y: 6.5 }; P.f = 'd'; warp('o', r2.sx, r2.sy, r2.x, r2.y); return; }
+          var ex = EXIT[S.area]; P.f = 'd'; warp(ex[0], ex[1], ex[2], ex[3], ex[4]); return;
+        }
         var v = faceVec(), ft = tileAt(Math.floor((P.x + v[0] * 20) / TS), Math.floor((P.y + v[1] * 20) / TS));
         if ((ft === 'L' || ft === 'X') && (mx || my) && !(P.dcd > 0)) { P.dcd = 1.5; tryDoor(ft); }
         if (ft === 'K' && (mx || my) && !(P.dcd > 0) && msgT <= 0) { P.dcd = 3; say(S.hasBombs ? 'Un mur fissuré... Pose une bombe juste à côté !' : 'Un mur fissuré... Il faudrait quelque chose pour le faire sauter.'); }
         if (ft === 'V' && (mx || my) && !(P.dcd > 0) && msgT <= 0) { P.dcd = 3; say(S.hook ? 'Vise le poteau doré avec le grappin !' : 'Un trou sans fond... impossible de passer.'); }
-        if (key === 'o1,2' && hyp(P.x - 8.5 * TS, P.y - 8 * TS) < 50 && msgT <= 0.3) { say(sageText(), 6); S.talked = true; }
-        if (key === 'o1,2' && shopT <= 0) for (i = 0; i < SHOP.length; i++) {
-          var sp = SHOP[i];
-          if (Math.abs(P.x - (sp.tx + 0.5) * TS) < 20 && Math.abs(P.y - 3.5 * TS) < 20) {
-            shopT = 1.5;
-            if (sp.t === 'bombes' && !S.hasBombs) { say('Le marchand : Tu n\'as pas encore de sac à bombes !'); break; }
-            if (S.gems < sp.p) { say('Le marchand : Il te faut ' + sp.p + ' pierres précieuses.'); break; }
-            S.gems -= sp.p;
-            if (sp.t === 'coeur') S.hp = Math.min(S.max, S.hp + 2); else if (sp.t === 'potion') S.hp = S.max; else S.bombs = Math.min(20, S.bombs + 5);
-            say('Le marchand : Merci ! (' + sp.n + ')'); save(); break;
+        if (ft === 'M' && (mx || my) && !(P.dcd > 0) && msgT <= 0) { P.dcd = 3; say(S.gants ? 'Frappe le rocher avec l\'épée pour le déplacer !' : 'Un gros rocher... Il faudrait beaucoup de force pour le bouger.'); }
+        if (ft === 'Z' && (mx || my) && !(P.dcd > 0) && msgT <= 0) { P.dcd = 3; say('Une barrière magique ! Il faut les 4 cristaux pour la briser.'); }
+        if (P.ntc <= 0) {
+          if (key === 'o1,2' && hyp(P.x - 8.5 * TS, P.y - 8 * TS) < 50) { say(sageText(), 6); S.talked = true; P.ntc = 6; }
+          else for (i = 0; i < NPC.length; i++) if (NPC[i].k === key && hyp(P.x - NPC[i].x * TS, P.y - NPC[i].y * TS) < 46) { say(npcText(NPC[i]), 6); P.ntc = 6; save(); break; }
+        }
+        if (key === 'o1,2' && shopT <= 0) {
+          for (i = 0; i < SHOP.length; i++) {
+            var sp = SHOP[i];
+            if (Math.abs(P.x - (sp.tx + 0.5) * TS) < 20 && Math.abs(P.y - 3.5 * TS) < 20) {
+              shopT = 1.5;
+              if (sp.t === 'bombes' && !S.hasBombs) { say('Le marchand : Tu n\'as pas encore de sac à bombes !'); break; }
+              if (S.gems < sp.p) { say('Le marchand : Il te faut ' + sp.p + ' pierres précieuses.'); break; }
+              S.gems -= sp.p;
+              if (sp.t === 'coeur') S.hp = Math.min(S.max, S.hp + 2); else if (sp.t === 'potion') S.hp = S.max; else S.bombs = Math.min(20, S.bombs + 5);
+              say('Le marchand : Merci ! (' + sp.n + ')'); save(); break;
+            }
+          }
+          var sm = smith();
+          for (i = 0; i < sm.length; i++) {
+            var it0 = sm[i].it;
+            if (Math.abs(P.x - (sm[i].tx + 0.5) * TS) < 20 && Math.abs(P.y - 3.5 * TS) < 20) {
+              shopT = 1.5;
+              if (!it0) { say('Le forgeron : Tu as déjà le meilleur que je fabrique !'); break; }
+              if (it0.c && S.crys < it0.c) { say('Le forgeron : Pour ' + it0.n + ', il me faut l\'énergie de ' + it0.c + ' cristaux.'); break; }
+              if (S.gems < it0.p) { say('Le forgeron : ' + it0.n + ', ça coûte ' + it0.p + ' pierres précieuses.'); break; }
+              S.gems -= it0.p; if (sm[i].t === 'sw') S.sw++; else S.ar++;
+              say('Le forgeron : Voici ton ' + it0.n + ' !', 3); save(); break;
+            }
           }
         }
         for (i = items.length - 1; i >= 0; i--) {
           var it = items[i];
-          if (hyp(it.x - P.x, it.y - P.y) < 30) { if (it.t === 'h') S.hp = Math.min(S.max, S.hp + 2); else if (it.t === 'b') S.bombs = Math.min(20, S.bombs + 3); else S.gems += 5; items.splice(i, 1); }
+          if (it.t === 'poule') { it.x = it.hx + Math.sin(t * 1.3 + it.hy) * 30; it.y = it.hy + Math.cos(t * 0.9 + it.hx) * 15; }
+          if (hyp(it.x - P.x, it.y - P.y) < 30) {
+            if (it.t === 'h') S.hp = Math.min(S.max, S.hp + 2);
+            else if (it.t === 'b') S.bombs = Math.min(20, S.bombs + 3);
+            else if (it.t === 'g') S.gems += it.v || 5;
+            else { S.got[it.id] = true; say(it.t === 'frag' ? 'Un FRAGMENT D\'ÉTOILE ! (' + cntGot('frag') + ' sur 8)' : it.t === 'perle' ? 'Une PERLE ! (' + cntGot('perle') + ' sur 3)' : it.t === 'poule' ? 'Cot cot ! Une poule de Mme Rose ! (' + cntGot('poule') + ' sur 5)' : it.t === 'givre' ? 'Une FLEUR DE GIVRE ! (' + cntGot('givre') + ' sur 3)' : it.t === 'piece' ? 'Un morceau de la carte au trésor ! (' + cntGot('piece') + ' sur 4)' : it.t === 'tom' ? 'Tom : Merci ! Je rentre vite voir ma maman au village !' : 'Miaou ! C\'est Moustache, le chat de Léo !', 3); save(); }
+            items.splice(i, 1);
+          }
         }
-        if (crystal && hyp(crystal.x - P.x, crystal.y - P.y) < 40 && !won) { crystal = null; collectCrystal(); return; }
+        if (crystal && hyp(crystal.x - P.x, crystal.y - P.y) < 40 && !won) { var cr = crystal; crystal = null; collectCrystal(cr); return; }
         for (i = bombs.length - 1; i >= 0; i--) { bombs[i].t -= dt; if (bombs[i].t <= 0) { var bb = bombs[i]; bombs.splice(i, 1); explode(bb); if (dead) return; } }
         for (i = booms.length - 1; i >= 0; i--) { booms[i].t -= dt; if (booms[i].t <= 0) booms.splice(i, 1); }
         for (i = foes.length - 1; i >= 0; i--) {
@@ -2612,13 +2805,18 @@ input{font-size:20px;padding:10px;border-radius:10px;border:0;width:240px;text-a
           if (f.hit > 0) f.hit -= dt;
           var tx = P.x - f.x, ty = P.y - f.y, td = hyp(tx, ty) || 1;
           if (f.kb > 0) { f.kb -= dt; moveEnt(f, f.kx, f.ky, dt, f.r * 0.7); }
-          else if (f.t === 'ogre') {
+          else if (f.t === 'ogre' || f.t === 'golem' || f.t === 'yeti') {
             f.ct -= dt; f.ft -= dt;
             if (f.charge > 0) { f.charge -= dt; moveEnt(f, f.dx * 300, f.dy * 300, dt, 30); }
             else moveEnt(f, tx / td * f.sp, ty / td * f.sp, dt, 30);
             if (f.ct <= 0) { f.ct = rnd(2.5, 3.5); f.charge = 0.8; f.dx = tx / td; f.dy = ty / td; }
-            if (f.ft <= 0) { f.ft = f.hp < 10 ? 2.2 : 3.2; var ba = Math.atan2(ty, tx); for (j = -2; j <= 2; j++) fire.push({ x: f.x, y: f.y, vx: Math.cos(ba + j * 0.3) * 230, vy: Math.sin(ba + j * 0.3) * 230, life: 3 }); }
-          } else if (f.t === 'serpent') {
+            if (f.ft <= 0) {
+              var ba = Math.atan2(ty, tx);
+              if (f.t === 'yeti') { f.ft = f.hp < 25 ? 1.8 : 2.6; for (j = 0; j < 10; j++) { var ya = j * TAU / 10 + t; fire.push({ x: f.x, y: f.y, vx: Math.cos(ya) * 200, vy: Math.sin(ya) * 200, life: 3, col: '#b3e5fc' }); } }
+              else if (f.t === 'golem') { f.ft = f.hp < 30 ? 2 : 3; for (j = 0; j < 12; j++) fire.push({ x: f.x, y: f.y, vx: Math.cos(j * TAU / 12) * 180, vy: Math.sin(j * TAU / 12) * 180, life: 3, col: '#9e9e9e' }); for (j = -1; j <= 1; j++) fire.push({ x: f.x, y: f.y, vx: Math.cos(ba + j * 0.25) * 260, vy: Math.sin(ba + j * 0.25) * 260, life: 3, col: '#757575' }); }
+              else { f.ft = f.hp < 15 ? 2.2 : 3.2; for (j = -2; j <= 2; j++) fire.push({ x: f.x, y: f.y, vx: Math.cos(ba + j * 0.3) * 230, vy: Math.sin(ba + j * 0.3) * 230, life: 3 }); }
+            }
+          } else if (f.t === 'serpent' || f.t === 'pieuvre') {
             f.stT -= dt;
             if (f.st === 'under') {
               f.vis = false;
@@ -2628,36 +2826,43 @@ input{font-size:20px;padding:10px;border-radius:10px;border:0;width:240px;text-a
               }
             } else {
               f.ft -= dt;
-              if (f.ft <= 0) { f.ft = 0.9; var sa = Math.atan2(ty, tx); for (j = -1; j <= 1; j++) fire.push({ x: f.x, y: f.y, vx: Math.cos(sa + j * 0.25) * 200, vy: Math.sin(sa + j * 0.25) * 200, life: 3, col: '#80deea' }); }
-              if (f.stT <= 0) { f.st = 'under'; f.stT = f.hp < 9 ? 0.8 : 1.3; }
+              if (f.ft <= 0) { var pv = f.t === 'pieuvre'; f.ft = pv ? 1.1 : 0.9; var sa = Math.atan2(ty, tx); for (j = (pv ? -2 : -1); j <= (pv ? 2 : 1); j++) fire.push({ x: f.x, y: f.y, vx: Math.cos(sa + j * 0.25) * 200, vy: Math.sin(sa + j * 0.25) * 200, life: 3, col: pv ? '#311b92' : '#80deea' }); }
+              if (f.stT <= 0) { f.st = 'under'; f.stT = f.hp < 14 ? 0.8 : 1.3; }
             }
           } else if (f.t === 'dragon') {
             f.x += f.dx * f.sp * dt; if (f.x < 2.5 * TS) f.dx = 1; if (f.x > 13.5 * TS) f.dx = -1; f.y = 2.6 * TS + Math.sin(t * 1.5) * 20;
             f.ct -= dt; f.ft -= dt;
-            if (f.ct <= 0) { f.ct = f.hp < 13 ? 2 : 2.8; for (j = 0; j < 10; j++) { var ra = j * TAU / 10 + t; fire.push({ x: f.x, y: f.y, vx: Math.cos(ra) * 170, vy: Math.sin(ra) * 170, life: 4 }); } }
+            if (f.ct <= 0) { f.ct = f.hp < 18 ? 2 : 2.8; for (j = 0; j < 10; j++) { var ra = j * TAU / 10 + t; fire.push({ x: f.x, y: f.y, vx: Math.cos(ra) * 170, vy: Math.sin(ra) * 170, life: 4 }); } }
             if (f.ft <= 0) { f.ft = 3.6; var da = Math.atan2(ty, tx); for (j = -1; j <= 1; j++) fire.push({ x: f.x, y: f.y, vx: Math.cos(da + j * 0.2) * 260, vy: Math.sin(da + j * 0.2) * 260, life: 3 }); }
-          } else if (f.t === 'sorcier') {
-            var ph2 = f.hp <= 15;
-            f.tt -= dt; f.ft -= dt; f.sum -= dt;
+          } else if (f.t === 'mage' || f.t === 'malvort' || f.t === 'spectre') {
+            var mv = f.t === 'malvort', ph = mv ? (f.hp > 60 ? 1 : f.hp > 30 ? 2 : 3) : (f.hp > f.max / 2 ? 1 : 2);
+            f.tt -= dt; f.ft -= dt; f.sum -= dt; f.ct -= dt;
             if (f.tt <= 0) {
-              f.tt = ph2 ? 2 : 3; var tries2 = 0, nx2, ny2;
+              f.tt = ph >= 2 ? 2 : 3; var tries2 = 0, nx2, ny2;
               do { nx2 = rint(2, 13); ny2 = rint(2, 8); tries2++; } while (tries2 < 40 && (SOLID.indexOf(map[ny2].charAt(nx2)) >= 0 || hyp((nx2 + 0.5) * TS - P.x, (ny2 + 0.5) * TS - P.y) < 200));
               f.x = (nx2 + 0.5) * TS; f.y = (ny2 + 0.5) * TS; f.ft = 0.6;
             }
-            if (f.ft <= 0) { f.ft = ph2 ? 1.2 : 1.8; for (j = 0; j < (ph2 ? 3 : 2); j++) fire.push({ x: f.x + (j - 1) * 20, y: f.y, vx: 0, vy: 0, life: 4.5, hom: true, col: '#ce93d8' }); }
-            if (ph2 && f.sum <= 0) { f.sum = 7; for (j = 0; j < 2; j++) foes.push({ t: 'bat', x: f.x + (j ? 40 : -40), y: f.y, hp: 2, max: 2, r: 13, sp: 95, col: '#7e57c2', dx: 1, dy: 0, think: 0, kb: 0, hit: 0 }); }
+            if (f.ft <= 0) { f.ft = ph >= 2 ? 1.2 : 1.8; for (j = 0; j < (ph >= 2 ? 3 : 2); j++) fire.push({ x: f.x + (j - 1) * 20, y: f.y, vx: 0, vy: 0, life: 4.5, hom: true, col: mv ? '#ce93d8' : f.t === 'spectre' ? '#d1c4e9' : '#b3e5fc' }); }
+            if (mv && ph >= 2 && f.ct <= 0) { f.ct = 3; for (j = 0; j < 12; j++) { var r3 = j * TAU / 12; fire.push({ x: f.x, y: f.y, vx: Math.cos(r3) * 180, vy: Math.sin(r3) * 180, life: 3.5, col: '#7b1fa2' }); } }
+            if (((mv && ph === 3) || (!mv && ph === 2)) && f.sum <= 0) { f.sum = 7; for (j = 0; j < 2; j++) foes.push(mkFoe(mv ? 'skel' : f.t === 'spectre' ? 'fantome' : 'bat', f.x + (j ? 50 : -50), f.y)); }
+          } else if (f.t === 'fantome') {
+            f.x = clamp(f.x + (tx / td * f.sp + Math.cos(t * 3 + i) * 40) * dt, 20, VW - 20); f.y = clamp(f.y + (ty / td * f.sp + Math.sin(t * 3 + i) * 40) * dt, 20, ROWS * TS - 20);
+          } else if (f.t === 'plante') {
+            f.bt -= dt; if (f.bt <= 0 && td < 380) { f.bt = rnd(1.6, 2.6); fire.push({ x: f.x, y: f.y, vx: tx / td * 230, vy: ty / td * 230, life: 2.5, col: '#9ccc65' }); }
           } else {
             f.think -= dt;
+            if (f.t === 'skel') { f.bt -= dt; if (f.bt <= 0 && td < 400) { f.bt = rnd(1.8, 2.8); fire.push({ x: f.x, y: f.y, vx: tx / td * 220, vy: ty / td * 220, life: 2.5, col: '#fafafa' }); } }
             if (f.think <= 0) {
               f.think = rnd(0.6, 1.6);
-              if (f.t === 'kn' && td < 260) { f.dx = tx / td; f.dy = ty / td; f.think = 0.3; }
+              if (((f.t === 'kn' || f.t === 'skel') && td < 260) || (f.t === 'loup' && td < 340)) { f.dx = tx / td; f.dy = ty / td; f.think = 0.3; }
+              else if (f.t === 'crabe') { f.dx = Math.random() < 0.5 ? -1 : 1; f.dy = Math.random() < 0.3 ? (Math.random() < 0.5 ? -0.5 : 0.5) : 0; }
               else if (f.t === 'bat') { var a = Math.atan2(ty, tx) + rnd(-1, 1); f.dx = Math.cos(a); f.dy = Math.sin(a); }
               else { var a2 = rnd(0, TAU); f.dx = Math.random() < 0.25 ? 0 : Math.cos(a2); f.dy = Math.sin(a2); }
             }
             if (f.t === 'bat') { f.x = clamp(f.x + f.dx * f.sp * dt, 20, VW - 20); f.y = clamp(f.y + f.dy * f.sp * dt, 20, ROWS * TS - 20); }
             else moveEnt(f, f.dx * f.sp, f.dy * f.sp, dt, f.r * 0.7);
           }
-          if (f.vis !== false && td < f.r + 14) { hurtMe(f.boss ? 2 : 1, f.x, f.y); if (dead) return; }
+          if (f.vis !== false && td < f.r + 14) { hurtMe(f.boss ? DMG[S.area] + 1 : DMG[S.area], f.x, f.y); if (dead) return; }
         }
         for (i = arrows.length - 1; i >= 0; i--) {
           var ar = arrows[i], gone = false; ar.x += ar.vx * dt; ar.y += ar.vy * dt;
@@ -2669,7 +2874,7 @@ input{font-size:20px;padding:10px;border-radius:10px;border:0;width:240px;text-a
             say('Clic ! Les barreaux s\'ouvrent !'); save(); gone = true;
           }
           else if (ac !== 'W' && ac !== 'V' && SOLID.indexOf(ac) >= 0) gone = true;
-          else for (j = 0; j < foes.length; j++) { f = foes[j]; if (!f.dead && f.vis !== false && hyp(f.x - ar.x, f.y - ar.y) < f.r + 6) { hurtFoe(f, f.boss ? 2 : 1, ar.x - ar.vx, ar.y - ar.vy); gone = true; break; } }
+          else for (j = 0; j < foes.length; j++) { f = foes[j]; if (!f.dead && f.vis !== false && hyp(f.x - ar.x, f.y - ar.y) < f.r + 6) { hurtFoe(f, (f.boss ? 2 : 1) + Math.floor(S.lvl / 4), ar.x - ar.vx, ar.y - ar.vy); gone = true; break; } }
           if (gone) arrows.splice(i, 1);
         }
         for (i = fire.length - 1; i >= 0; i--) {
@@ -2677,7 +2882,7 @@ input{font-size:20px;padding:10px;border-radius:10px;border:0;width:240px;text-a
           if (fb.hom) { var hx2 = P.x - fb.x, hy2 = P.y - fb.y, hl = hyp(hx2, hy2) || 1; fb.vx += (hx2 / hl * 170 - fb.vx) * Math.min(1, dt * 1.5); fb.vy += (hy2 / hl * 170 - fb.vy) * Math.min(1, dt * 1.5); }
           fb.x += fb.vx * dt; fb.y += fb.vy * dt; fb.life -= dt;
           if (fb.life <= 0 || fb.x < 0 || fb.y < 0 || fb.x > VW || fb.y > ROWS * TS) { fire.splice(i, 1); continue; }
-          if (hyp(fb.x - P.x, fb.y - P.y) < 22) { hurtMe(1, fb.x, fb.y); fire.splice(i, 1); if (dead) return; }
+          if (hyp(fb.x - P.x, fb.y - P.y) < 22) { var sv = faceVec(), sl = hyp(fb.vx, fb.vy) || 1; if (S.shield && swing <= 0 && !P.pull && (sv[0] * fb.vx + sv[1] * fb.vy) / sl < -0.5) { P.par = 0.4; fire.splice(i, 1); continue; } hurtMe(DMG[S.area], fb.x, fb.y); fire.splice(i, 1); if (dead) return; }
         }
         hud(S.area === 'o' ? NAMES[key] : DNAME[S.area]);
       },
@@ -2686,23 +2891,28 @@ input{font-size:20px;padding:10px;border-radius:10px;border:0;width:240px;text-a
         c.fillStyle = '#07070d'; c.fillRect(0, 0, E.W, E.H);
         c.save(); c.translate(F.ox, F.oy); c.scale(F.s, F.s);
         c.fillStyle = '#1d1f2c'; c.fillRect(0, 0, VW, TOP);
-        var i, f, hxx = 8;
-        for (i = 0; i < S.max / 2; i++) {
-          var hv = S.hp - i * 2, hx = hxx + i * 26;
-          c.fillStyle = '#444'; c.beginPath(); c.arc(hx + 6, 17, 6, 0, TAU); c.arc(hx + 16, 17, 6, 0, TAU); c.moveTo(hx, 19); c.lineTo(hx + 11, 31); c.lineTo(hx + 22, 19); c.fill();
-          if (hv > 0) { c.save(); if (hv === 1) { c.beginPath(); c.rect(hx - 2, 0, 13, 40); c.clip(); } c.fillStyle = '#e53935'; c.beginPath(); c.arc(hx + 6, 17, 6, 0, TAU); c.arc(hx + 16, 17, 6, 0, TAU); c.moveTo(hx, 19); c.lineTo(hx + 11, 31); c.lineTo(hx + 22, 19); c.fill(); c.restore(); }
+        var i, f, nh = Math.ceil(S.max / 2), per = Math.min(10, nh), hs = nh > 10 ? 0.7 : 1;
+        for (i = 0; i < nh; i++) {
+          var hv = S.hp - i * 2, row = Math.floor(i / per), hx = 6 + (i % per) * 24 * hs, hy = (nh > 10 ? 4 + row * 19 : 10);
+          c.save(); c.translate(hx, hy); c.scale(hs, hs);
+          c.fillStyle = '#444'; c.beginPath(); c.arc(6, 7, 6, 0, TAU); c.arc(16, 7, 6, 0, TAU); c.moveTo(0, 9); c.lineTo(11, 21); c.lineTo(22, 9); c.fill();
+          if (hv > 0) { if (hv === 1) { c.beginPath(); c.rect(-2, -2, 13, 30); c.clip(); } c.fillStyle = '#e53935'; c.beginPath(); c.arc(6, 7, 6, 0, TAU); c.arc(16, 7, 6, 0, TAU); c.moveTo(0, 9); c.lineTo(11, 21); c.lineTo(22, 9); c.fill(); }
+          c.restore();
         }
-        var x0 = hxx + (S.max / 2) * 26 + 14;
-        c.fillStyle = '#26c6da'; c.beginPath(); c.moveTo(x0 + 8, 10); c.lineTo(x0 + 16, 22); c.lineTo(x0 + 8, 34); c.lineTo(x0, 22); c.fill(); txt(c, '' + S.gems, x0 + 22, 22, 17, '#fff', 'left');
-        x0 += 70; circle(c, x0 + 6, 16, 6, '#ffd23f'); c.fillStyle = '#ffd23f'; c.fillRect(x0 + 4, 20, 4, 12); txt(c, 'x' + S.keys, x0 + 16, 22, 17, '#fff', 'left');
-        x0 += 56; if (S.hasBombs) { circle(c, x0 + 8, 23, 8, '#37474f'); txt(c, 'x' + S.bombs, x0 + 20, 22, 17, '#fff', 'left'); x0 += 60; }
-        for (i = 0; i < 4; i++) { var tk = ['d', 'e', 'f', 'g'][i]; c.fillStyle = S.taken[tk] ? '#80deea' : '#3a3d4f'; c.beginPath(); c.moveTo(x0 + i * 18 + 7, 8); c.lineTo(x0 + i * 18 + 14, 22); c.lineTo(x0 + i * 18 + 7, 36); c.lineTo(x0 + i * 18, 22); c.fill(); }
-        // carte
-        var mxx = VW - 84, area = S.area, gw = area === 'o' ? 4 : 3, gh = area === 'o' ? 4 : 3, cw = 18, ch = 9, gx, gy;
-        for (gy = 0; gy < gh; gy++) for (gx = 0; gx < gw; gx++) {
+        var x0 = 6 + per * 24 * hs + 8;
+        txt(c, 'Niv. ' + S.lvl, x0, 15, 15, lvT > 0 ? '#ffd23f' : '#fff', 'left');
+        c.fillStyle = '#33364a'; c.fillRect(x0, 27, 64, 7); c.fillStyle = '#ffd23f'; c.fillRect(x0, 27, 64 * S.xp / need(), 7);
+        x0 += 76;
+        c.fillStyle = '#26c6da'; c.beginPath(); c.moveTo(x0 + 7, 10); c.lineTo(x0 + 14, 22); c.lineTo(x0 + 7, 34); c.lineTo(x0, 22); c.fill(); txt(c, '' + S.gems, x0 + 18, 22, 16, '#fff', 'left');
+        x0 += 62; circle(c, x0 + 5, 16, 5, '#ffd23f'); c.fillStyle = '#ffd23f'; c.fillRect(x0 + 3, 20, 4, 11); txt(c, '' + S.keys, x0 + 13, 22, 16, '#fff', 'left');
+        x0 += 34; if (S.hasBombs) { circle(c, x0 + 7, 23, 7, '#455a64'); txt(c, '' + S.bombs, x0 + 17, 22, 16, '#fff', 'left'); x0 += 44; }
+        for (i = 0; i < 4; i++) { var tk = ['d', 'e', 'f', 'g'][i]; c.fillStyle = S.taken[tk] ? '#80deea' : '#3a3d4f'; c.beginPath(); c.moveTo(x0 + i * 15 + 6, 9); c.lineTo(x0 + i * 15 + 12, 22); c.lineTo(x0 + i * 15 + 6, 35); c.lineTo(x0 + i * 15, 22); c.fill(); }
+        c.fillStyle = '#3d4152'; rr(c, VW - 196, 7, 88, 30, 8); c.fill(); txt(c, 'Journal', VW - 152, 22, 15, '#ffd23f');
+        var area = S.area, big = area === 'o', mxx = big ? VW - 94 : VW - 84, gw = big ? 6 : 3, gh = big ? 6 : 3, cw = big ? 13 : 18, chh = big ? 5 : 9, gx, gy;
+        if (area !== 's') for (gy = 0; gy < gh; gy++) for (gx = 0; gx < gw; gx++) {
           var kk = area + gx + ',' + gy; if (!SCREENS[kk]) continue;
           c.fillStyle = (gx === S.sx && gy === S.sy) ? '#fff' : S.vis[kk] ? (area === 'o' ? '#66bb6a' : '#9fa8da') : '#33364a';
-          c.fillRect(mxx + gx * (cw + 2), 3 + gy * (ch + 1), cw, ch);
+          c.fillRect(mxx + gx * (cw + 2), 3 + gy * (chh + 1), cw, chh);
         }
         c.translate(0, TOP);
         if (!cache) renderCache();
@@ -2710,6 +2920,7 @@ input{font-size:20px;padding:10px;border-radius:10px;border:0;width:240px;text-a
         if (key === 'o1,2') {
           circle(c, 8.5 * TS, 8 * TS - 6, 11, '#ffe0b2'); c.fillStyle = '#5e35b1'; c.fillRect(8.5 * TS - 12, 8 * TS + 2, 24, 20); c.fillStyle = '#fff'; c.fillRect(8.5 * TS - 8, 8 * TS + 2, 16, 6);
           circle(c, 3.5 * TS, 2.75 * TS, 10, '#ffe0b2'); c.fillStyle = '#2e7d32'; c.fillRect(3.5 * TS - 11, 2.75 * TS + 8, 22, 10);
+          circle(c, 12 * TS, 2.75 * TS, 10, '#ffe0b2'); c.fillStyle = '#5d4037'; c.fillRect(12 * TS - 11, 2.75 * TS + 8, 22, 10);
           for (i = 0; i < SHOP.length; i++) {
             var sp = SHOP[i], sx2 = (sp.tx + 0.5) * TS, sy2 = 3.5 * TS;
             c.fillStyle = '#8d6e63'; rr(c, sx2 - 20, sy2 - 6, 40, 26, 5); c.fill();
@@ -2718,26 +2929,55 @@ input{font-size:20px;padding:10px;border-radius:10px;border:0;width:240px;text-a
             else { c.fillStyle = '#ab47bc'; rr(c, sx2 - 6, sy2 - 12, 12, 18, 4); c.fill(); }
             txt(c, sp.p + '', sx2, sy2 + 12, 13, '#fff59d');
           }
+          var sm = smith();
+          for (i = 0; i < sm.length; i++) {
+            var s3 = sm[i], sx4 = (s3.tx + 0.5) * TS, sy4 = 3.5 * TS;
+            c.fillStyle = '#5d4037'; rr(c, sx4 - 20, sy4 - 6, 40, 26, 5); c.fill();
+            if (s3.t === 'sw') { c.fillStyle = '#cfd8dc'; c.fillRect(sx4 - 2, sy4 - 16, 4, 18); c.fillStyle = '#8d6e63'; c.fillRect(sx4 - 7, sy4 + 1, 14, 3); }
+            else { c.fillStyle = '#90a4ae'; rr(c, sx4 - 9, sy4 - 14, 18, 16, 4); c.fill(); }
+            txt(c, s3.it ? s3.it.p + '' : '-', sx4, sy4 + 12, 13, '#fff59d');
+          }
+          txt(c, 'Forgeron', 12 * TS, 2.2 * TS, 12, '#fff'); txt(c, 'Marchand', 3.5 * TS, 2.2 * TS, 12, '#fff');
+        }
+                  for (i = 0; i < NPC.length; i++) {
+          var np = NPC[i]; if (np.k !== key) continue; var nx3 = np.x * TS, ny3 = np.y * TS, qs = S.q[np.id];
+          circle(c, nx3, ny3 - 8, 10, '#ffe0b2'); c.fillStyle = np.col; rr(c, nx3 - 11, ny3, 22, 18, 6); c.fill();
+          txt(c, np.n, nx3, ny3 - 26, 12, '#fff');
+          if (qs !== 2) txt(c, '!', nx3 + 14, ny3 - 14, 20, '#ffd23f');
         }
         for (i = 0; i < items.length; i++) {
-          var it = items[i];
+          var it = items[i], bobI = Math.sin(t * 4 + i) * 3;
           if (it.t === 'h') { circle(c, it.x - 4, it.y, 6, '#e53935'); circle(c, it.x + 4, it.y, 6, '#e53935'); }
           else if (it.t === 'b') { circle(c, it.x, it.y, 9, '#37474f'); c.fillStyle = '#ff9800'; c.fillRect(it.x - 1, it.y - 14, 3, 6); }
+          else if (it.t === 'frag') { c.fillStyle = '#ffd23f'; c.beginPath(); for (var k3 = 0; k3 < 10; k3++) { var a3 = -PI / 2 + k3 * PI / 5, r4 = k3 % 2 ? 6 : 14; c.lineTo(it.x + Math.cos(a3) * r4, it.y + bobI + Math.sin(a3) * r4); } c.fill(); }
+          else if (it.t === 'perle') { circle(c, it.x, it.y + bobI, 9, '#fce4ec'); circle(c, it.x - 3, it.y - 3 + bobI, 3, '#fff'); }
+          else if (it.t === 'poule') { circle(c, it.x, it.y, 12, '#fff'); circle(c, it.x + 8, it.y - 8, 6, '#fff'); c.fillStyle = '#ff9800'; c.fillRect(it.x + 13, it.y - 9, 5, 3); c.fillStyle = '#e53935'; c.fillRect(it.x + 6, it.y - 16, 4, 4); }
+          else if (it.t === 'givre') { c.strokeStyle = '#4fc3f7'; c.lineWidth = 3; c.beginPath(); for (var g4 = 0; g4 < 3; g4++) { var ga = g4 * PI / 3; c.moveTo(it.x - Math.cos(ga) * 13, it.y + bobI - Math.sin(ga) * 13); c.lineTo(it.x + Math.cos(ga) * 13, it.y + bobI + Math.sin(ga) * 13); } c.stroke(); circle(c, it.x, it.y + bobI, 4, '#fff'); }
+          else if (it.t === 'piece') { c.fillStyle = '#efdcae'; c.fillRect(it.x - 13, it.y - 10 + bobI, 26, 20); c.strokeStyle = '#c62828'; c.lineWidth = 3; c.beginPath(); c.moveTo(it.x - 5, it.y - 4 + bobI); c.lineTo(it.x + 5, it.y + 6 + bobI); c.moveTo(it.x + 5, it.y - 4 + bobI); c.lineTo(it.x - 5, it.y + 6 + bobI); c.stroke(); }
+          else if (it.t === 'tom') { circle(c, it.x, it.y - 6, 10, '#ffe0b2'); c.fillStyle = '#fdd835'; c.fillRect(it.x - 10, it.y - 17, 20, 6); c.fillStyle = '#43a047'; rr(c, it.x - 9, it.y + 3, 18, 15, 5); c.fill(); txt(c, 'Au secours !', it.x, it.y - 28, 13, '#fff'); }
+          else if (it.t === 'chat') { circle(c, it.x, it.y, 13, '#ff8a65'); c.fillStyle = '#ff8a65'; c.beginPath(); c.moveTo(it.x - 12, it.y - 6); c.lineTo(it.x - 8, it.y - 20); c.lineTo(it.x - 2, it.y - 10); c.moveTo(it.x + 12, it.y - 6); c.lineTo(it.x + 8, it.y - 20); c.lineTo(it.x + 2, it.y - 10); c.fill(); circle(c, it.x - 5, it.y - 2, 2, '#111'); circle(c, it.x + 5, it.y - 2, 2, '#111'); }
           else { c.fillStyle = '#26c6da'; c.beginPath(); c.moveTo(it.x, it.y - 9); c.lineTo(it.x + 7, it.y); c.lineTo(it.x, it.y + 9); c.lineTo(it.x - 7, it.y); c.fill(); }
         }
-        if (crystal) { var cg = Math.sin(t * 4) * 4; c.fillStyle = '#80deea'; c.beginPath(); c.moveTo(crystal.x, crystal.y - 26 + cg); c.lineTo(crystal.x + 14, crystal.y + cg); c.lineTo(crystal.x, crystal.y + 26 + cg); c.lineTo(crystal.x - 14, crystal.y + cg); c.fill(); }
+        if (crystal) { var cg = Math.sin(t * 4) * 4; if (crystal.prize) { c.fillStyle = '#ffca28'; rr(c, crystal.x - 18, crystal.y - 14 + cg, 36, 28, 5); c.fill(); } else { c.fillStyle = '#80deea'; c.beginPath(); c.moveTo(crystal.x, crystal.y - 26 + cg); c.lineTo(crystal.x + 14, crystal.y + cg); c.lineTo(crystal.x, crystal.y + 26 + cg); c.lineTo(crystal.x - 14, crystal.y + cg); c.fill(); } }
         for (i = 0; i < bombs.length; i++) { var b = bombs[i]; circle(c, b.x, b.y, 12, (b.t * 6 | 0) % 2 ? '#e53935' : '#37474f'); c.fillStyle = '#ff9800'; c.fillRect(b.x - 1, b.y - 18, 3, 7); }
         for (i = 0; i < booms.length; i++) { c.globalAlpha = booms[i].t / 0.35 * 0.7; circle(c, booms[i].x, booms[i].y, 80 * (1.2 - booms[i].t / 0.35 * 0.5), '#ff9800'); }
         c.globalAlpha = 1;
         for (i = 0; i < foes.length; i++) {
-          f = foes[i]; if (f.vis === false) { if (f.t === 'serpent') { c.globalAlpha = 0.25; circle(c, f.x, f.y, 20, '#004d40'); c.globalAlpha = 1; } continue; }
+          f = foes[i]; if (f.vis === false) { if (f.t === 'serpent' || f.t === 'pieuvre') { c.globalAlpha = 0.25; circle(c, f.x, f.y, 20, '#004d40'); c.globalAlpha = 1; } continue; }
           var fc = f.hit > 0 ? '#fff' : f.col, wob = Math.sin(t * 8 + i) * 2;
           if (f.t === 'slime') { c.fillStyle = fc; c.beginPath(); if (c.ellipse) c.ellipse(f.x, f.y + 2, f.r + wob, f.r - wob, 0, 0, TAU); else c.arc(f.x, f.y, f.r, 0, TAU); c.fill(); }
           else if (f.t === 'bat') { c.fillStyle = fc; c.beginPath(); c.moveTo(f.x - 20, f.y - 6 + wob * 3); c.lineTo(f.x, f.y); c.lineTo(f.x + 20, f.y - 6 + wob * 3); c.lineTo(f.x, f.y + 8); c.fill(); circle(c, f.x, f.y, f.r * 0.7, fc); }
           else if (f.t === 'kn') { circle(c, f.x, f.y, f.r, fc); c.fillStyle = '#455a64'; c.fillRect(f.x - 12, f.y - 9, 24, 7); c.fillStyle = '#b0bec5'; c.fillRect(f.x + 12, f.y - 2, 6, 18); }
+          else if (f.t === 'skel') { circle(c, f.x, f.y - 4, 12, fc); c.fillStyle = fc; c.fillRect(f.x - 9, f.y + 6, 18, 12); c.fillStyle = '#333'; c.fillRect(f.x - 6, f.y - 7, 4, 4); c.fillRect(f.x + 2, f.y - 7, 4, 4); }
+          else if (f.t === 'loup') { c.fillStyle = fc; c.beginPath(); c.ellipse ? c.ellipse(f.x, f.y + 3, 18, 11, 0, 0, TAU) : c.arc(f.x, f.y, 15, 0, TAU); c.fill(); circle(c, f.x + (f.dx >= 0 ? 12 : -12), f.y - 6, 9, fc); c.fillStyle = '#607d8b'; c.fillRect(f.x + (f.dx >= 0 ? 8 : -14), f.y - 18, 6, 7); circle(c, f.x + (f.dx >= 0 ? 15 : -15), f.y - 7, 2, '#e53935'); }
+          else if (f.t === 'fantome') { c.globalAlpha = 0.75; c.fillStyle = fc; c.beginPath(); c.arc(f.x, f.y - 4, 14, PI, 0); c.lineTo(f.x + 14, f.y + 14); c.lineTo(f.x + 7, f.y + 8); c.lineTo(f.x, f.y + 14); c.lineTo(f.x - 7, f.y + 8); c.lineTo(f.x - 14, f.y + 14); c.fill(); c.globalAlpha = 1; circle(c, f.x - 5, f.y - 5, 3, '#311b92'); circle(c, f.x + 5, f.y - 5, 3, '#311b92'); }
+          else if (f.t === 'plante') { for (var pp = 0; pp < 5; pp++) { var pa2 = pp * TAU / 5 + t; circle(c, f.x + Math.cos(pa2) * 12, f.y + Math.sin(pa2) * 12, 8, '#e57373'); } circle(c, f.x, f.y, 12, fc); circle(c, f.x, f.y + 2, 5, '#3e2723'); }
+          else if (f.t === 'crabe') { circle(c, f.x, f.y, 13, fc); circle(c, f.x - 16, f.y - 6, 6, fc); circle(c, f.x + 16, f.y - 6, 6, fc); circle(c, f.x - 4, f.y - 10, 3, '#111'); circle(c, f.x + 4, f.y - 10, 3, '#111'); }
+          else if (f.t === 'pieuvre') { c.strokeStyle = '#ad1457'; c.lineWidth = 7; for (var tk2 = 0; tk2 < 6; tk2++) { var tx3 = f.x - 30 + tk2 * 12; c.beginPath(); c.moveTo(tx3, f.y + 10); c.quadraticCurveTo(tx3 + Math.sin(t * 4 + tk2) * 12, f.y + 30, tx3, f.y + 46); c.stroke(); } circle(c, f.x, f.y - 4, f.r, fc); circle(c, f.x - 12, f.y - 8, 7, '#fff'); circle(c, f.x + 12, f.y - 8, 7, '#fff'); circle(c, f.x - 12, f.y - 7, 3, '#111'); circle(c, f.x + 12, f.y - 7, 3, '#111'); }
           else if (f.t === 'serpent') { circle(c, f.x, f.y + 14, f.r, '#00695c'); circle(c, f.x, f.y - 4, f.r * 0.75, fc); c.fillStyle = '#ffeb3b'; c.fillRect(f.x - 14, f.y - 24, 6, 10); c.fillRect(f.x + 8, f.y - 24, 6, 10); }
           else if (f.t === 'dragon') { c.fillStyle = '#bf360c'; c.beginPath(); c.moveTo(f.x - 70, f.y - 20 + wob * 3); c.lineTo(f.x, f.y); c.lineTo(f.x + 70, f.y - 20 + wob * 3); c.lineTo(f.x, f.y + 20); c.fill(); circle(c, f.x, f.y, f.r, fc); c.fillStyle = '#ffeb3b'; c.fillRect(f.x - 20, f.y - 30, 8, 14); c.fillRect(f.x + 12, f.y - 30, 8, 14); }
-          else if (f.t === 'sorcier') { c.fillStyle = '#4a148c'; c.beginPath(); c.moveTo(f.x - 26, f.y + 26); c.lineTo(f.x, f.y - 20); c.lineTo(f.x + 26, f.y + 26); c.fill(); circle(c, f.x, f.y - 14, 14, '#ffe0b2'); c.fillStyle = fc; c.beginPath(); c.moveTo(f.x - 18, f.y - 22); c.lineTo(f.x, f.y - 62); c.lineTo(f.x + 18, f.y - 22); c.fill(); }
+          else if (f.t === 'mage' || f.t === 'malvort' || f.t === 'spectre') { if (f.t === 'spectre') c.globalAlpha = 0.8; c.fillStyle = f.t === 'mage' ? '#0277bd' : f.t === 'spectre' ? '#5e35b1' : '#4a148c'; c.beginPath(); c.moveTo(f.x - 26, f.y + 26); c.lineTo(f.x, f.y - 20); c.lineTo(f.x + 26, f.y + 26); c.fill(); circle(c, f.x, f.y - 14, 14, f.t === 'malvort' ? '#c5e1a5' : '#ffe0b2'); c.fillStyle = fc; c.beginPath(); c.moveTo(f.x - 18, f.y - 22); c.lineTo(f.x, f.y - 62); c.lineTo(f.x + 18, f.y - 22); c.fill(); if (f.t === 'malvort') { circle(c, f.x - 5, f.y - 14, 3, '#e53935'); circle(c, f.x + 5, f.y - 14, 3, '#e53935'); } c.globalAlpha = 1; }
+          else if (f.t === 'golem' || f.t === 'yeti') { c.fillStyle = fc; rr(c, f.x - 40, f.y - 36, 80, 72, 14); c.fill(); c.fillStyle = f.t === 'yeti' ? '#cfd8dc' : '#616161'; rr(c, f.x - 58, f.y - 14, 18, 40, 6); c.fill(); rr(c, f.x + 40, f.y - 14, 18, 40, 6); c.fill(); var ey = f.t === 'yeti' ? '#29b6f6' : '#ffca28'; circle(c, f.x - 14, f.y - 10, 6, ey); circle(c, f.x + 14, f.y - 10, 6, ey); }
           else { circle(c, f.x, f.y, f.r, fc); c.fillStyle = '#5d4037'; c.fillRect(f.x - 30, f.y - 44, 60, 10); c.fillStyle = '#fff'; c.fillRect(f.x - 16, f.y + 18, 8, 12); c.fillRect(f.x + 8, f.y + 18, 8, 12); }
           if (f.boss) { c.fillStyle = '#111'; c.fillRect(f.x - 40, f.y - 70, 80, 7); c.fillStyle = '#e53935'; c.fillRect(f.x - 40, f.y - 70, 80 * Math.max(0, f.hp) / f.max, 7); }
           if (f.t === 'slime' || f.t === 'kn' || f.t === 'ogre' || f.t === 'dragon') { circle(c, f.x - f.r * 0.35, f.y - f.r * 0.15, f.r * 0.2, '#fff'); circle(c, f.x + f.r * 0.35, f.y - f.r * 0.15, f.r * 0.2, '#fff'); circle(c, f.x - f.r * 0.35, f.y - f.r * 0.1, f.r * 0.1, '#111'); circle(c, f.x + f.r * 0.35, f.y - f.r * 0.1, f.r * 0.1, '#111'); }
@@ -2746,16 +2986,20 @@ input{font-size:20px;padding:10px;border-radius:10px;border:0;width:240px;text-a
         c.strokeStyle = '#6d4c41'; c.lineWidth = 3;
         for (i = 0; i < arrows.length; i++) { var a = arrows[i], al = hyp(a.vx, a.vy); c.beginPath(); c.moveTo(a.x, a.y); c.lineTo(a.x - a.vx / al * 22, a.y - a.vy / al * 22); c.stroke(); }
         if (hook) { c.strokeStyle = '#bdbdbd'; c.lineWidth = 3; c.beginPath(); c.moveTo(P.x, P.y); c.lineTo(hook.x, hook.y); c.stroke(); circle(c, hook.x, hook.y, 7, '#ffca28'); }
-        if (P.inv <= 0 || (P.inv * 12 | 0) % 2) {
+        if (P.inv <= 0 || P.par > 0 || (P.inv * 12 | 0) % 2) {
           var v = faceVec(), bob = Math.sin(P.walk) * 2, wet = tileAt(Math.floor(P.x / TS), Math.floor(P.y / TS)) === 'W';
-          if (swing > 0) { var sa2 = Math.atan2(v[1], v[0]) + (swing / 0.25 - 0.5) * 2; c.strokeStyle = '#eceff1'; c.lineWidth = 6; c.beginPath(); c.moveTo(P.x, P.y); c.lineTo(P.x + Math.cos(sa2) * 42, P.y + Math.sin(sa2) * 42); c.stroke(); }
+          var swc = ['#a1887f', '#b0bec5', '#eceff1', '#80deea', '#ffd23f'][S.sw];
+          if (swing > 0) { var sa2 = Math.atan2(v[1], v[0]) + (swing / 0.25 - 0.5) * 2; c.strokeStyle = swc; c.lineWidth = 6 + S.sw; c.beginPath(); c.moveTo(P.x, P.y); c.lineTo(P.x + Math.cos(sa2) * (42 + S.sw * 3), P.y + Math.sin(sa2) * (42 + S.sw * 3)); c.stroke(); }
           c.fillStyle = 'rgba(0,0,0,0.25)'; c.beginPath(); c.arc(P.x, P.y + 16, 12, 0, TAU); c.fill();
           c.fillStyle = DATA.color; rr(c, P.x - 13, P.y - 6 + bob, 26, 22, 8); c.fill();
+          if (S.ar > 0) { c.fillStyle = ['', '#8d6e63', '#90a4ae', '#cfd8dc'][S.ar]; c.fillRect(P.x - 13, P.y - 2 + bob, 26, 8); }
           circle(c, P.x, P.y - 12 + bob, 12, '#ffe0b2');
           c.fillStyle = '#2e7d32'; c.beginPath(); c.moveTo(P.x - 13, P.y - 14 + bob); c.lineTo(P.x + 13, P.y - 14 + bob); c.lineTo(P.x + (P.f === 'l' ? 18 : -18), P.y - 26 + bob); c.fill();
           if (P.f !== 'u') { circle(c, P.x - 4 + v[0] * 4, P.y - 12 + bob, 2, '#111'); circle(c, P.x + 4 + v[0] * 4, P.y - 12 + bob, 2, '#111'); }
-          if (swing <= 0) { c.fillStyle = '#90a4ae'; c.fillRect(P.x + (P.f === 'l' ? -18 : 14), P.y - 2 + bob, 4, 18); }
+          if (swing <= 0) { c.fillStyle = swc; c.fillRect(P.x + (P.f === 'l' ? -18 : 14), P.y - 2 + bob, 4, 18 + S.sw * 2); }
+          if (S.shield && swing <= 0) { circle(c, P.x + v[0] * 15 + (P.f === 'u' || P.f === 'd' ? -12 : 0), P.y + 2 + v[1] * 8 + bob, 9, '#90caf9'); circle(c, P.x + v[0] * 15 + (P.f === 'u' || P.f === 'd' ? -12 : 0), P.y + 2 + v[1] * 8 + bob, 4, '#e3f2fd'); }
           if (wet) { c.fillStyle = 'rgba(41,182,246,0.85)'; c.fillRect(P.x - 16, P.y + 6, 32, 12); }
+          if (P.par > 0) txt(c, 'Paré !', P.x, P.y - 40, 16, '#b0bec5');
         }
         if (fadeT > 0) { c.fillStyle = 'rgba(0,0,0,' + (fadeT / 0.25) + ')'; c.fillRect(0, 0, VW, ROWS * TS); }
         if (msgT > 0) {
@@ -2765,6 +3009,13 @@ input{font-size:20px;padding:10px;border-radius:10px;border:0;width:240px;text-a
           for (i = 0; i < words.length; i++) { var tl = line ? line + ' ' + words[i] : words[i]; if (c.measureText(tl).width > VW - 100) { lines.push(line); line = words[i]; } else line = tl; }
           lines.push(line);
           for (i = 0; i < lines.length && i < 3; i++) txt(c, lines[i], VW / 2, ly + i * 26, 19, '#fff');
+        }
+        if (journal) {
+          c.fillStyle = 'rgba(10,10,20,0.92)'; rr(c, 40, 20, VW - 80, ROWS * TS - 40, 14); c.fill();
+          txt(c, 'Journal de ' + (DATA.name || 'Céd'), VW / 2, 52, 24, '#ffd23f');
+          var JL = journalLines();
+          for (i = 0; i < JL.length; i++) txt(c, JL[i], 70, 92 + i * 27, 16, i < 4 ? '#80deea' : '#fff', 'left');
+          txt(c, 'Touche l\'écran pour fermer', VW / 2, ROWS * TS - 32, 14, '#9ea2c0');
         }
         c.restore();
         var s = sticks.mv;
