@@ -329,10 +329,10 @@
   var G = { scene: 'title' };
   window.QG = G;
   var S, area, key, map, cache, foes, shots, eshots, items, fx, P, boss, npcs, iceT, haz, UNDER, SIGNS, CHESTS, lili, fox = null, t = 0, fadeT = 0, banner = null, dark = 0;
-  var SOLID = 'TRWHBCcLOXE#KVJNnMhGFfSZUYlq%&';
-  var DIG = '1234567890', DLET = 'abcdefghij';
+  var SOLID = 'TRWHBCcLOXE#KVJNnMhGFfSZUYlq%&ub';
+  var DIG = '1234567890!*+=', DLET = 'abcdefghijklmx';
   var VILLAGE = ['TTTTTT....TTTTTT', 'T.HHH......HHH.T', 'T.HHH......HHH.T', 'T..............T', '................', '.......WW.......', '................', 'T..............T', 'T.HHH......HHH.T', 'T.HHH......HHH.T', 'TTTTTT....TTTTTT'];
-  function isOver(a) { return a === 'o' || a === 'n'; }
+  function isOver(a) { return a === 'o' || a === 'n' || a === 'v'; }
   function overArea() { return isOver(area) ? area : (area === 's' && S && S.ret && S.ret.a) ? S.ret.a : (area && DUN[area] ? DUN[area].ex[0] : 'o'); }
   function biomeAt(sx, sy, a) { var B = WORLD[a || overArea()].biome; return sy >= 0 && sy < B.length && sx >= 0 && sx < B[0].length ? B[sy].charAt(sx) : null; }
   function openEdge(sx, sy, d, a) {
@@ -348,30 +348,31 @@
     a = a || overArea();
     var b = biomeAt(sx, sy, a), k = a + sx + ',' + sy, m, x, y, i;
     UNDER = {}; SIGNS = {}; CHESTS = {};
-    if (b === 'V' || b === 'H') { m = []; for (y = 0; y < ROWS; y++) m.push((b === 'V' ? VILLAGE : VILLAGE2)[y].split('')); }
+    if (b === 'V' || b === 'H' || b === 'B') { m = []; for (y = 0; y < ROWS; y++) m.push((b === 'V' ? VILLAGE : b === 'H' ? VILLAGE2 : VILLAGE3)[y].split('')); }
     else {
-      var R = seeded(sx * 131 + sy * 977 + 7 + (a === 'n' ? 5003 : 0)), dens = { P: 0.08, F: 0.24, M: 0.17, C: 0.06, S: 0.08, R: 0.13, T: 0.07, N: 0.22, K: 0.12, I: 0.06, L: 0.12 }[b], obs = { P: 'BBT', F: 'TTB', M: 'RRB', C: 'TBB', S: 'TBW', R: 'RJR', T: 'TRB', N: 'TTB', K: 'RRG', I: 'RTB', L: 'RRl' }[b];
+      var R = seeded(sx * 131 + sy * 977 + 7 + (a === 'n' ? 5003 : 0)), dens = { P: 0.08, F: 0.24, M: 0.17, C: 0.06, S: 0.08, R: 0.13, T: 0.07, N: 0.22, K: 0.12, I: 0.06, L: 0.12, A: 0.07, E: 0.16, U: 0.12, D: 0.12 }[b], obs = { P: 'BBT', F: 'TTB', M: 'RRB', C: 'TBB', S: 'TBW', R: 'RJR', T: 'TRB', N: 'TTB', K: 'RRG', I: 'RTB', L: 'RRl', A: 'BBR', E: 'TTB', U: 'JRJ', D: 'RRJ' }[b];
       m = grid('.');
       for (y = 1; y < ROWS - 1; y++) for (x = 1; x < COLS - 1; x++) if (R() < dens) m[y][x] = obs.charAt(Math.floor(R() * obs.length));
       if (b === 'K') for (i = 0; i < 2; i++) { var ix = 2 + Math.floor(R() * 10), iy = 2 + Math.floor(R() * 5); clearRect(m, ix, iy, ix + 2, iy + 1, 'i'); }
       if (b === 'S' || b === 'C' || b === 'I') for (i = 0; i < (b === 'S' ? 3 : 1); i++) { var px = 2 + Math.floor(R() * 11), py = 2 + Math.floor(R() * 6); clearRect(m, px, py, px + 1, py + 1, 'W'); }
     }
-    var bc = b === 'M' || b === 'R' || b === 'K' || b === 'L' ? 'R' : b === 'C' || b === 'I' ? 'W' : 'T';
+    var bc = b === 'M' || b === 'R' || b === 'K' || b === 'L' || b === 'D' ? 'R' : b === 'C' || b === 'I' ? 'W' : b === 'A' || b === 'E' || b === 'U' || b === 'B' ? 'V' : 'T';
     for (x = 0; x < COLS; x++) { m[0][x] = bc; m[ROWS - 1][x] = bc; } for (y = 0; y < ROWS; y++) { m[y][0] = bc; m[y][COLS - 1] = bc; }
     if (b === 'V' || b === 'H') for (x = 0; x < COLS; x++) { m[0][x] = 'T'; m[ROWS - 1][x] = 'T'; }
+    if (b === 'B') for (x = 0; x < COLS; x++) { m[0][x] = 'V'; m[ROWS - 1][x] = 'V'; }
     if (b === 'V') for (y = 0; y < ROWS; y++) { m[y][0] = 'T'; m[y][COLS - 1] = 'T'; }
     if (b === 'H') for (y = 0; y < ROWS; y++) { m[y][0] = 'W'; m[y][COLS - 1] = 'T'; }
     var dirs = ['n', 's', 'w', 'e'];
     clearRect(m, 6, 4, 9, 6, '.');
     if (b === 'V') { m[5][7] = 'W'; m[5][8] = 'W'; }
     for (i = 0; i < 4; i++) {
-      var d = dirs[i]; if (!openEdge(sx, sy, d)) continue;
+      var d = dirs[i]; if (!openEdge(sx, sy, d, a)) continue;
       if (d === 'n') clearRect(m, 6, 0, 9, 4); if (d === 's') clearRect(m, 6, 6, 9, 10);
       if (d === 'w') clearRect(m, 0, 4, 6, 6); if (d === 'e') clearRect(m, 9, 4, 15, 6);
     }
-    if (b === 'V') { m[5][7] = 'W'; m[5][8] = 'W'; }
+    if (b === 'V' || b === 'B') { m[5][7] = 'W'; m[5][8] = 'W'; }
     var fl = FEAT[k] || [], f;
-    for (i = 0; i < fl.length; i++) { f = fl[i]; if (f.x !== undefined && f.t !== 'island' && f.t !== 'islandR' && f.t !== 'rowM' && f.t !== 'rowZ' && f.t !== 'band' && f.t !== 'iceRect' && f.t !== 'pond') { clearRect(m, f.x - 1, f.y - 1, f.x + 1 + (f.t === 'ent' ? 1 : 0), f.y + 1); corridor(m, f.x, f.y); } }
+    for (i = 0; i < fl.length; i++) { f = fl[i]; if (f.x !== undefined && f.t !== 'island' && f.t !== 'islandR' && f.t !== 'rowM' && f.t !== 'rowZ' && f.t !== 'band' && f.t !== 'iceRect' && f.t !== 'pond' && f.t !== 'wind') { clearRect(m, f.x - 1, f.y - 1, f.x + 1 + (f.t === 'ent' ? 1 : 0), f.y + 1); corridor(m, f.x, f.y); } }
     for (i = 0; i < LOOT.length; i++) if (LOOT[i].k === k) { clearRect(m, LOOT[i].x, LOOT[i].y, LOOT[i].x, LOOT[i].y); corridor(m, LOOT[i].x, LOOT[i].y); }
     for (i = 0; i < fl.length; i++) {
       f = fl[i];
@@ -388,6 +389,7 @@
       else if (f.t === 'islandR') clearRect(m, f.x, f.y, f.x + f.w - 1, f.y + f.h - 1);
       else if (f.t === 'band') clearRect(m, f.x, f.y, f.x + f.w - 1, f.y + f.h - 1, f.c);
       else if (f.t === 'iceRect') clearRect(m, f.x, f.y, f.x + f.w - 1, f.y + f.h - 1, 'i');
+      else if (f.t === 'wind') clearRect(m, f.x, f.y, f.x + f.w - 1, f.y + f.h - 1, f.c);
       else if (f.t === 'post') m[f.y][f.x] = 'q';
       else if (f.t === 'crystal') m[f.y][f.x] = '%';
       else if (f.t === 'ring') { for (y = f.y - 1; y <= f.y + 1; y++) for (x = f.x - 1; x <= f.x + 1; x++) if (x !== f.x || y !== f.y) m[y][x] = f.c; }
@@ -407,6 +409,10 @@
     if (p === 'ice') for (y = 1; y <= 9; y++) m[y][4] = 'G';
     if (p === 'boulders') for (y = 2; y <= 8; y++) { m[y][2] = 'M'; m[y][13] = 'M'; }
     if (p === 'gapC' || p === 'lavaC' || p === 'pondC') { var gc = p === 'gapC' ? 'V' : p === 'lavaC' ? 'l' : 'W'; for (y = 2; y <= 8; y++) for (x = 3; x <= 10; x++) m[y][x] = (x >= 6 && x <= 8 && y >= 4 && y <= 6) ? '_' : gc; if (p === 'gapC') { m[5][6] = 'q'; m[5][12] = 'q'; } }
+    if (p === 'jump') for (y = 5; y <= 6; y++) for (x = 1; x <= 14; x++) m[y][x] = 'V';
+    if (p === 'jumpH') for (y = 1; y <= 9; y++) for (x = 7; x <= 8; x++) m[y][x] = 'V';
+    if (p === 'bridgeR') { for (y = 3; y <= 7; y++) for (x = 1; x <= 14; x++) m[y][x] = (x === 7 || x === 8) ? 'b' : 'V'; }
+    if (p === 'shadowC') for (y = 4; y <= 6; y++) for (x = 6; x <= 8; x++) if (x !== 7 || y !== 5) m[y][x] = 'u';
     if (p === 'slide') { for (y = 1; y <= 9; y++) for (x = 1; x <= 12; x++) m[y][x] = 'i'; m[2][8] = '#'; m[6][4] = '#'; m[3][1] = '#'; var west = false, rx0 = +rk.split(',')[0]; for (i = 0; i < D.edges.length; i++) { var oo = (D.edges[i][0] === rk ? D.edges[i][1] : D.edges[i][1] === rk ? D.edges[i][0] : null); if (oo && +oo.split(',')[0] < rx0) west = true; } if (west) for (y = 0; y < ROWS; y++) m[y].reverse(); }
     var e = D.edges, c2 = rk.split(','), rx = +c2[0], ry = +c2[1];
     for (i = 0; i < e.length; i++) {
@@ -428,6 +434,7 @@
   }
   function chestPos(p, m) {
     if (p === 'ice') return [10, 5]; if (p === 'gapC' || p === 'lavaC' || p === 'pondC') return [7, 4];
+    if (p === 'jump' || p === 'bridgeR') return [7, 2]; if (p === 'jumpH') return [12, 5];
     if (p === 'slide') return m && m[2][13] === 'i' ? [13, 2] : [2, 2];
     return [7, 5];
   }
@@ -442,6 +449,8 @@
     if (c === null) return who !== 'p';
     if (c === 'W' && who === 'fly') return false; if (c === 'V' && who === 'fly') return false;
     if (c === 'Y' && who === 'p') return false;
+    if (c === 'b') return !(S && S.lightT > 0);
+    if (c === 'V' && who === 'p' && P && P.roll > 0 && S.tools.vent) return false;
     return SOLID.indexOf(c) >= 0;
   }
   function solidAt(px, py, who) { return solidC(tileAt(Math.floor(px / TS), Math.floor(py / TS)), who); }
@@ -458,7 +467,7 @@
     var md = S.mod[key], k, x, y;
     if (md) for (k in md) { var p = k.split(','); map[+p[1]][+p[0]] = md[k]; }
     for (k in CHESTS) if (S.chests[CHESTS[k].id]) { var q = k.split(','); map[+q[1]][+q[0]] = 'c'; }
-    if ((area === 'o' && medalCount('abcd') >= 4) || (area === 'n' && medalCount('fghi') >= 4)) for (y = 0; y < ROWS; y++) for (x = 0; x < COLS; x++) if (map[y][x] === 'Z') map[y][x] = '.';
+    if ((area === 'o' && medalCount('abcd') >= 4) || (area === 'n' && medalCount('fghi') >= 4) || (area === 'v' && medalCount('klm') >= 3)) for (y = 0; y < ROWS; y++) for (x = 0; x < COLS; x++) if (map[y][x] === 'Z') map[y][x] = '.';
     cache = null; foes = []; shots = []; eshots = []; items = []; fx = []; boss = null; npcs = []; iceT = []; haz = []; dark = 0; P.slide = null;
     if (!isOver(area) && area !== 's' && DUN[area].rooms[S.sx + ',' + S.sy].dark) dark = S.tools.lant ? 200 : 85;
     S.vis[key] = 1;
@@ -473,12 +482,13 @@
       for (i = 0; i < fl.length; i++) {
         var f = fl[i];
         if (f.t === 'npc') addNpc(f.id, f.x + 0.5, f.y + 0.5);
-        if (f.t === 'village2') { addNpc('sven', 7.5, 5.5); addNpc('mora', 2.6, 5.5); addNpc('solveig', 4, 3.6); addNpc('ulrik', 11.5, 3.6); addNpc('bjorn', 3, 7.4); addNpc('freya', 11.5, 7.4); addNpc('lumi', 9.5, 3.6); addNpc('astrid', 13.5, 5.5); }
+        if (f.t === 'village3') { addNpc('selene', 7.5, 6.6); addNpc('pip', 2.6, 5.5); addNpc('orion', 4, 3.6); addNpc('vulcain', 11.5, 3.6); addNpc('nimbus', 4, 7.4); addNpc('stella', 11.5, 7.4); addNpc('lys', 9.5, 3.6); addNpc('kael', 13.5, 5.5); }
+        if (f.t === 'village2') { addNpc('sven', 7.5, 5.5); addNpc('mora', 2.6, 5.5); addNpc('solveig', 4, 3.6); addNpc('ulrik', 11.5, 3.6); addNpc('bjorn', 3, 7.4); addNpc('freya', 11.5, 7.4); addNpc('lumi', 9.5, 3.6); addNpc('astrid', 13.5, 5.5); addNpc('pip', 9.5, 7.4); }
         if (f.t === 'village') { addNpc('sage', 5.5, 5.5); addNpc('mira', 3.5, 3.6); addNpc('hector', 12.5, 3.6); addNpc('rosa', 3.5, 7.4); addNpc('gaston', 12.5, 7.4); addNpc('marc', 10.5, 5.5); addNpc('leon', 2.5, 5.5); addNpc('clara', 13.5, 5.5); addNpc('theo', 10.5, 3.6); }
-        if (f.t === 'boss' && S.q[EN[f.id].quest] === 1) foes.push(mkFoe(f.id, (f.x + 0.5) * TS, (f.y + 0.5) * TS, 3));
+        if (f.t === 'boss' && S.q[EN[f.id].quest] === 1) foes.push(mkFoe(f.id, (f.x + 0.5) * TS, (f.y + 0.5) * TS, EN[f.id].tier || 3));
       }
       for (i = 0; i < LOOT.length; i++) if (LOOT[i].k === k && !S.got[LOOT[i].id]) items.push({ x: (LOOT[i].x + 0.5) * TS, y: (LOOT[i].y + 0.5) * TS, t: LOOT[i].t, id: LOOT[i].id });
-      if (b !== 'V' && b !== 'H' && !S.arena) { var R = seeded(S.sx * 31 + S.sy * 17 + Math.floor(t * 10)), n = 2 + Math.floor(Math.random() * 3), list = BFOES[b]; for (i = 0; i < n; i++) placeFoe(list[Math.floor(Math.random() * list.length)], BTIER[b]); }
+      if (b !== 'V' && b !== 'H' && b !== 'B' && !S.arena) { var R = seeded(S.sx * 31 + S.sy * 17 + Math.floor(t * 10)), n = 2 + Math.floor(Math.random() * 3), list = BFOES[b]; for (i = 0; i < n; i++) placeFoe(list[Math.floor(Math.random() * list.length)], BTIER[b]); }
     } else if (area !== 's') {
       var D = DUN[area], R2 = D.rooms[S.sx + ',' + S.sy];
       if (R2.boss) { if (!S.beaten[area]) startBoss(R2.boss); }
@@ -502,7 +512,7 @@
   }
   /* ---------- dessin des tuiles ---------- */
   function regionCol() {
-    if (isOver(area)) { var b = biomeAt(S.sx, S.sy); return { P: ['#7cc36b', '#76bb64'], V: ['#8bc97a', '#86c175'], F: ['#4f9a4a', '#4a9245'], M: ['#a1a07a', '#9a9973'], C: ['#e3cf98', '#dcc78f'], S: ['#5b7552', '#54704c'], R: ['#b0a690', '#a89e88'], T: ['#e8eef5', '#dfe7f0'], N: ['#c9d8d2', '#c1d1ca'], K: ['#d6eaf5', '#cfe3ef'], H: ['#dfe6ea', '#d8e0e4'], I: ['#e6eef2', '#dde8ee'], L: ['#5d4037', '#54392f'] }[b]; }
+    if (isOver(area)) { var b = biomeAt(S.sx, S.sy); return { P: ['#7cc36b', '#76bb64'], V: ['#8bc97a', '#86c175'], F: ['#4f9a4a', '#4a9245'], M: ['#a1a07a', '#9a9973'], C: ['#e3cf98', '#dcc78f'], S: ['#5b7552', '#54704c'], R: ['#b0a690', '#a89e88'], T: ['#e8eef5', '#dfe7f0'], N: ['#c9d8d2', '#c1d1ca'], K: ['#d6eaf5', '#cfe3ef'], H: ['#dfe6ea', '#d8e0e4'], I: ['#e6eef2', '#dde8ee'], L: ['#5d4037', '#54392f'], A: ['#eef2fb', '#e7ecf8'], B: ['#f3eefb', '#ece6f6'], E: ['#a5d6a7', '#9ccf9e'], U: ['#d7ccc8', '#cfc3bf'], D: ['#3a2f44', '#342a3d'] }[b]; }
     if (area === 's') return ['#5a5148', '#544c43'];
     return [DUN[area].col[0], DUN[area].col[1]];
   }
@@ -523,10 +533,14 @@
     else if (ch === 'W') { c.fillStyle = b === 'S' ? '#3e5f4b' : '#29b6f6'; c.fillRect(X, Y, TS, TS); c.strokeStyle = 'rgba(255,255,255,0.35)'; c.lineWidth = 2; c.beginPath(); c.moveTo(X + 8, Y + 16); c.lineTo(X + 18, Y + 12); c.lineTo(X + 28, Y + 16); c.stroke(); }
     else if (ch === 'i') { c.fillStyle = '#cfeefc'; c.fillRect(X, Y, TS, TS); c.strokeStyle = 'rgba(255,255,255,0.9)'; c.lineWidth = 2; c.beginPath(); c.moveTo(X + 8, Y + 30); c.lineTo(X + 22, Y + 16); c.moveTo(X + 26, Y + 40); c.lineTo(X + 40, Y + 26); c.stroke(); }
     else if (ch === 'l') { c.fillStyle = '#e65100'; c.fillRect(X, Y, TS, TS); c.fillStyle = '#ffab00'; c.fillRect(X + 6 + (x * 7 + y * 5) % 20, Y + 10, 14, 6); c.fillStyle = '#ff6d00'; c.fillRect(X + 20, Y + 30 - (x + y) % 3 * 4, 18, 6); }
+    else if (ch === 'b') { c.fillStyle = '#0b0b14'; c.fillRect(X, Y, TS, TS); if (S.lightT > 0) { c.fillStyle = 'rgba(255,241,118,' + Math.min(1, S.lightT / 2) + ')'; c.fillRect(X + 3, Y + 3, TS - 6, TS - 6); c.strokeStyle = '#fff'; c.lineWidth = 1; c.strokeRect(X + 8, Y + 8, TS - 16, TS - 16); } else { c.fillStyle = 'rgba(255,241,118,0.08)'; c.fillRect(X + 3, Y + 3, TS - 6, TS - 6); } }
+    else if (ch === 'u') { c.fillStyle = '#1a0f24'; c.fillRect(X, Y, TS, TS); for (var sh = 0; sh < 4; sh++) circle(c, X + 10 + sh * 9, Y + 14 + (sh % 2) * 16, 9, 'rgba(106,27,154,0.8)'); circle(c, X + 16, Y + 20, 3, '#e040fb'); circle(c, X + 32, Y + 20, 3, '#e040fb'); }
+    else if (ch === '>' || ch === '<' || ch === '^' || ch === '~') { c.strokeStyle = 'rgba(144,202,249,0.9)'; c.lineWidth = 3; var wa2 = ch === '>' ? 0 : ch === '<' ? PI : ch === '^' ? -PI / 2 : PI / 2; c.save(); c.translate(X + h, Y + h); c.rotate(wa2); for (var wl = -1; wl <= 1; wl++) { c.beginPath(); c.moveTo(-14, wl * 12); c.lineTo(8, wl * 12); c.lineTo(2, wl * 12 - 5); c.moveTo(8, wl * 12); c.lineTo(2, wl * 12 + 5); c.stroke(); } c.restore(); }
     else if (ch === 'q') { c.fillStyle = '#6d4c41'; c.fillRect(X + 18, Y + 6, 12, 38); circle(c, X + h, Y + 10, 9, '#ffca28'); circle(c, X + h, Y + 10, 4, '#6d4c41'); }
     else if (ch === '%' || ch === '&') { c.fillStyle = ch === '&' ? '#fff59d' : '#4dd0e1'; c.beginPath(); c.moveTo(X + h, Y + 4); c.lineTo(X + 38, Y + 24); c.lineTo(X + h, Y + 44); c.lineTo(X + 10, Y + 24); c.fill(); c.strokeStyle = ch === '&' ? '#ffd23f' : '#006064'; c.lineWidth = 2; c.stroke(); if (ch === '&') circle(c, X + h, Y + 24, 6, '#fff'); }
     else if (ch === 'I') { c.fillStyle = '#b3e5fc'; c.fillRect(X, Y, TS, TS); c.strokeStyle = '#fff'; c.lineWidth = 2; c.beginPath(); c.moveTo(X + 6, Y + 10); c.lineTo(X + 20, Y + 24); c.moveTo(X + 30, Y + 8); c.lineTo(X + 40, Y + 30); c.stroke(); }
-    else if (ch === 'V') { c.fillStyle = '#0b0b14'; c.fillRect(X, Y, TS, TS); c.fillStyle = 'rgba(255,255,255,0.06)'; c.fillRect(X, Y, TS, 6); }
+    else if (ch === 'V') { var sky = b === 'A' || b === 'E' || b === 'U' || b === 'B'; c.fillStyle = sky ? '#5c7cb8' : '#0b0b14'; c.fillRect(X, Y, TS, TS); if (sky) { circle(c, X + (x * 13 % 30) + 8, Y + (y * 7 % 30) + 8, 7, 'rgba(255,255,255,0.35)'); } else { c.fillStyle = 'rgba(255,255,255,0.06)'; c.fillRect(X, Y, TS, 6); } }
+    else if ((ch === 'B' || ch === 'U') && (b === 'A' || b === 'B')) { circle(c, X + h, Y + h + 4, 17, '#fff'); circle(c, X + h - 9, Y + h, 11, '#fff'); circle(c, X + h + 9, Y + h - 2, 12, '#f3e5f5'); }
     else if (ch === 'B' || ch === 'U') { circle(c, X + h, Y + h + 2, 19, '#43a047'); circle(c, X + h - 7, Y + h - 4, 7, '#66bb6a'); circle(c, X + h + 8, Y + h + 4, 6, '#66bb6a'); }
     else if (ch === 'h') { c.strokeStyle = '#6d4c41'; c.lineWidth = 3; for (var q = 0; q < 6; q++) { c.beginPath(); c.moveTo(X + 4 + q * 7, Y + 44); c.lineTo(X + 10 + q * 6, Y + 6); c.stroke(); } c.fillStyle = '#c62828'; for (q = 0; q < 4; q++) c.fillRect(X + 8 + q * 10, Y + 14 + (q % 2) * 12, 4, 4); }
     else if (ch === 'G') { c.fillStyle = '#81d4fa'; rr(c, X + 2, Y + 2, TS - 4, TS - 4, 6); c.fill(); c.fillStyle = 'rgba(255,255,255,0.6)'; c.fillRect(X + 8, Y + 8, 12, 4); c.fillRect(X + 8, Y + 8, 4, 16); }
@@ -534,7 +548,7 @@
     else if (ch === 'N' || ch === 'n') { if (ch === 'n') { c.fillStyle = '#ffd23f'; c.fillRect(X + 4, Y + 4, TS - 8, TS - 8); } c.fillStyle = '#8d6e63'; rr(c, X + 5, Y + 5, TS - 10, TS - 10, 6); c.fill(); c.strokeStyle = '#5d4037'; c.lineWidth = 3; c.strokeRect(X + 10, Y + 10, TS - 20, TS - 20); }
     else if (ch === 'P') { c.fillStyle = '#9e9e9e'; rr(c, X + 6, Y + 6, TS - 12, TS - 12, 6); c.fill(); c.fillStyle = '#757575'; rr(c, X + 12, Y + 12, TS - 24, TS - 24, 4); c.fill(); }
     else if (ch === 'H') { c.fillStyle = '#a1887f'; c.fillRect(X, Y, TS, TS); c.fillStyle = '#c62828'; c.fillRect(X, Y, TS, 16); c.fillStyle = '#5d4037'; c.fillRect(X + 2, Y + 16, 2, TS - 16); }
-    else if (DIG.indexOf(ch) >= 0) { c.fillStyle = ['#795548', '#2e7d32', '#5d4037', '#455a64', '#311b92', '#4fc3f7', '#90caf9', '#00838f', '#bf360c', '#e1f5fe'][DIG.indexOf(ch)]; c.fillRect(X, Y, TS, TS); c.fillStyle = '#111'; c.beginPath(); c.arc(X + h, Y + TS, 22, PI, 0); c.fill(); }
+    else if (DIG.indexOf(ch) >= 0) { c.fillStyle = ['#795548', '#2e7d32', '#5d4037', '#455a64', '#311b92', '#4fc3f7', '#90caf9', '#00838f', '#bf360c', '#e1f5fe', '#90caf9', '#7da36a', '#3949ab', '#7e57c2'][DIG.indexOf(ch)]; c.fillRect(X, Y, TS, TS); c.fillStyle = '#111'; c.beginPath(); c.arc(X + h, Y + TS, 22, PI, 0); c.fill(); }
     else if (ch === 'Y') { c.fillStyle = '#111'; c.beginPath(); c.arc(X + h, Y + h + 4, 17, 0, TAU); c.fill(); }
     else if (ch === '#') { c.fillStyle = dc[2]; c.fillRect(X, Y, TS, TS); c.fillStyle = dc[3]; c.fillRect(X + 2, Y + 2, TS - 4, 18); c.fillRect(X + 2, Y + 24, 20, 20); c.fillRect(X + 26, Y + 24, 20, 20); }
     else if (ch === 'L') { c.fillStyle = '#6d4c41'; c.fillRect(X, Y, TS, TS); circle(c, X + h, Y + 20, 6, '#ffd23f'); c.fillStyle = '#ffd23f'; c.fillRect(X + h - 3, Y + 22, 6, 12); }
@@ -591,6 +605,9 @@
     else if (code === 'grappin') { S.tools.grap = true; S.tool = 'grap'; msg = 'Le GRAPPIN ! Vise un poteau doré pour traverser les trous.'; }
     else if (code === 'eclair') { S.spells.eclair = true; S.spell = 'eclair'; msg = 'Sort d\'ÉCLAIR ! Il frappe tous les ennemis autour de toi et charge les cristaux bleus.'; }
     else if (code === 'lanterne') { S.tools.lant = true; if (dark) dark = 200; msg = 'La LANTERNE ! Elle éclaire les salles sombres.'; }
+    else if (code === 'vent') { S.tools.vent = true; msg = 'Les BOTTES DES VENTS ! Fais une roulade pour sauter par-dessus le vide.'; }
+    else if (code === 'lumiere') { S.spells.lumiere = true; S.spell = 'lumiere'; msg = 'Sort de LUMIÈRE ! Il révèle les ponts invisibles, dissipe les ombres et blesse les créatures du Néant.'; }
+    else if (code === 'miroir') { S.tools.miroir = true; var mi = makeItem('bouclier', 9, 3); mi.n = 'Bouclier miroir'; giveItem(mi); msg = 'Le BOUCLIER MIROIR ! Les tirs qui arrivent de face sont renvoyés à l\'envoyeur.'; }
     else if (code === 'soin') { S.spells.soin = true; msg = 'Sort de SOIN ! Il redonne de la vie avec ta magie.'; }
     else if (code === 'marteau') { var mt = makeItem('marteau', 3, 1); giveItem(mt); msg = 'Un MARTEAU ! Équipe-le dans le menu pour casser les gros rochers.'; }
     else if (code === 'potion') { S.potions++; msg = 'Une potion ! Touche Potion en haut pour te soigner.'; }
@@ -614,8 +631,8 @@
   function hurtFoe(f, base, kind, fx2, fy2, crit) {
     if (f.dead || f.hit > 0.05) return false;
     var dEn = EN[f.t] || {}, m = 1;
-    if (kind === 'feu') m *= dEn.feu || 1; else if (kind === 'glace') m *= dEn.glace || 1; else if (kind === 'eclair') m *= dEn.eclair || 1; else m *= dEn.phys || 1;
-    if (dEn.armor && kind !== 'marteau' && kind !== 'bombe' && kind !== 'feu' && kind !== 'eclair') { m *= 0.25; addFx(f.x, f.y - f.r - 10, 'Bloqué !', '#bdbdbd'); }
+    if (kind === 'feu') m *= dEn.feu || 1; else if (kind === 'glace') m *= dEn.glace || 1; else if (kind === 'eclair') m *= dEn.eclair || 1; else if (kind === 'lumiere') m *= dEn.lumiere || 1; else m *= dEn.phys || 1;
+    if (dEn.armor && kind !== 'marteau' && kind !== 'bombe' && kind !== 'feu' && kind !== 'eclair' && kind !== 'lumiere') { m *= 0.25; addFx(f.x, f.y - f.r - 10, 'Bloqué !', '#bdbdbd'); }
     var d = Math.max(1, Math.round(base * m));
     f.hp -= d; f.hit = 0.25; addFx(f.x, f.y - f.r, (crit ? 'Critique ! ' : '') + d, crit ? '#ffd23f' : '#fff', crit); sfx('hit');
     if (kind === 'glace') f.frz = 3; if (kind === 'boom') f.stun = 2; if (kind === 'feu') f.burn = 2;
@@ -715,15 +732,22 @@
   }
   function castSpell() {
     if (P.roll > 0 || P.spellcd > 0) return;
-    var v = faceVec(), sp = S.spell, cost = { feu: 4, glace: 6, soin: 10, eclair: 8 }[sp], st = ST();
+    var v = faceVec(), sp = S.spell, cost = { feu: 4, glace: 6, soin: 10, eclair: 8, lumiere: 10 }[sp], st = ST();
     if (!sp) { say('Pas encore de sort. On en trouve dans les donjons !'); return; }
     if (S.mp < cost) { say('Pas assez de magie !'); return; }
     S.mp -= cost; P.spellcd = 0.45; sfx(sp);
     if (sp === 'soin') { var h2 = Math.round(st.maxhp * 0.4); S.hp = Math.min(st.maxhp, S.hp + h2); addFx(P.x, P.y - 36, '+' + h2, '#69f0ae', true); return; }
+    if (sp === 'lumiere') {
+      S.lightT = 10; var LR = 230, ly, lx, li, lf, ld = 10 + S.lvl * 1.3 + st.atk * 0.3;
+      for (ly = 0; ly < ROWS; ly++) for (lx = 0; lx < COLS; lx++) if (map[ly][lx] === 'u' && hyp((lx + 0.5) * TS - P.x, (ly + 0.5) * TS - P.y) < LR) setTile(lx, ly, UNDER[lx + ',' + ly] || ground(), true);
+      for (li = 0; li < foes.length; li++) { lf = foes[li]; if (!lf.dead && hyp(lf.x - P.x, lf.y - P.y) < 200) hurtFoe(lf, ld, 'lumiere', P.x, P.y, false); }
+      if (boss && boss.hp > 0 && hyp(boss.x - P.x, boss.y - P.y) < 230 + boss.r) bossHit(ld, 'lumiere', false);
+      fx.push({ ring: LR, x: P.x, y: P.y, t: 0.3, gold: 1 }); cache = null; return;
+    }
     if (sp === 'eclair') {
       var R2 = 200, i, f, d = 8 + S.lvl * 1.2 + st.atk * 0.3, y, x, any = false;
       for (i = 0; i < foes.length; i++) { f = foes[i]; if (!f.dead && hyp(f.x - P.x, f.y - P.y) < R2) { fx.push({ bolt: [P.x, P.y, f.x, f.y], t: 0.35 }); f.stun = 1.5; hurtFoe(f, d, 'eclair', P.x, P.y, false); } }
-      if (boss && boss.id === 'golemc' && boss.ph === 0 && boss.st !== 'core') for (i = 0; i < 3; i++) { var eo = orbPos(i); if (boss.orbs[i] && hyp(eo.x - P.x, eo.y - P.y) < R2) { fx.push({ bolt: [P.x, P.y, eo.x, eo.y], t: 0.35 }); orbHit(eo.x, eo.y, 4); } }
+      if (boss && ((boss.id === 'golemc' && boss.ph === 0 && boss.st !== 'core') || (boss.id === 'neant' && boss.ph === 1 && boss.orbs))) for (i = 0; i < 3; i++) { var eo = orbPos(i); if (boss.orbs[i] && hyp(eo.x - P.x, eo.y - P.y) < R2) { fx.push({ bolt: [P.x, P.y, eo.x, eo.y], t: 0.35 }); orbHit(eo.x, eo.y, 4); } }
       if (boss && boss.hp > 0 && hyp(boss.x - P.x, boss.y - P.y) < R2 + boss.r) { fx.push({ bolt: [P.x, P.y, boss.x, boss.y], t: 0.35 }); bossHit(d, 'eclair', false); }
       for (y = 0; y < ROWS; y++) for (x = 0; x < COLS; x++) if (map[y][x] === '%' && hyp((x + 0.5) * TS - P.x, (y + 0.5) * TS - P.y) < R2) { setTile(x, y, '&', true); fx.push({ bolt: [P.x, P.y, (x + 0.5) * TS, (y + 0.5) * TS], t: 0.4 }); any = true; }
       fx.push({ ring: R2, x: P.x, y: P.y, t: 0.3 }); if (any) { sfx('door'); checkPuzzle(); }
@@ -736,7 +760,7 @@
     var st = ST(); if (S.hp >= st.maxhp) { say('Ta vie est déjà pleine.'); return; }
     S.potions--; var h2 = Math.round(st.maxhp * 0.5); S.hp = Math.min(st.maxhp, S.hp + h2); addFx(P.x, P.y - 36, '+' + h2, '#69f0ae', true); sfx('pick'); save();
   }
-  function roll() { if (P.rollcd > 0) return; var v = faceVec(); P.roll = 0.26; P.rollcd = 0.65; P.rvx = v[0] * 430; P.rvy = v[1] * 430; sfx('roll'); }
+  function roll() { if (P.rollcd > 0) return; var v = faceVec(); P.roll = S.tools.vent ? 0.34 : 0.26; P.rollcd = 0.65; P.rvx = v[0] * 430; P.rvy = v[1] * 430; sfx('roll'); }
   /* ---------- tirs ---------- */
   function shotTileHit(s2, tx, ty) {
     var c = tileAt(tx, ty);
@@ -794,7 +818,11 @@
       s2.x += s2.vx * dt; s2.y += s2.vy * dt; s2.life -= dt;
       var c = tileAt(Math.floor(s2.x / TS), Math.floor(s2.y / TS));
       if (s2.life <= 0 || c === null || (!s2.ghost && c !== 'W' && c !== 'V' && c !== 'I' && c !== 'l' && SOLID.indexOf(c) >= 0)) { eshots.splice(i, 1); continue; }
-      if (hyp(s2.x - P.x, s2.y - P.y) < (s2.r || 9) + 12) { hurtMe(s2.dmg, s2.x, s2.y); eshots.splice(i, 1); continue; }
+      if (s2.ref) { var rh = false; for (j = 0; j < foes.length; j++) { f = foes[j]; if (!f.dead && hyp(f.x - s2.x, f.y - s2.y) < f.r + 8) { hurtFoe(f, ST().atk * 0.8, 'phys', s2.x, s2.y, false); rh = true; break; } } if (!rh && boss && boss.hp > 0 && hyp(boss.x - s2.x, boss.y - s2.y) < boss.r + 8) { bossHit(ST().atk * (boss.id === 'neant' && boss.ph === 3 ? 2.2 : 0.8), 'miroir', false); rh = true; } if (rh) eshots.splice(i, 1); continue; }
+      if (hyp(s2.x - P.x, s2.y - P.y) < (s2.r || 9) + 12) {
+        var fv3 = faceVec(), sl3 = hyp(s2.vx, s2.vy) || 1;
+        if (S.tools.miroir && P.atkT <= 0 && P.roll <= 0 && (fv3[0] * s2.vx + fv3[1] * s2.vy) / sl3 < -0.4) { s2.vx = -s2.vx * 1.3; s2.vy = -s2.vy * 1.3; if (!s2.vx && !s2.vy) { s2.vx = fv3[0] * 260; s2.vy = fv3[1] * 260; } s2.ref = true; s2.hom = false; s2.life = 2.5; s2.col = '#fff59d'; P.par = 0.3; sfx('hit'); addFx(P.x, P.y - 30, 'Renvoyé !', '#fff59d'); continue; }
+        hurtMe(s2.dmg, s2.x, s2.y); eshots.splice(i, 1); continue; }
       if (lili && hyp(s2.x - lili.x, s2.y - lili.y) < 20) { liliHit(); eshots.splice(i, 1); }
     }
     for (i = haz.length - 1; i >= 0; i--) {
@@ -906,7 +934,7 @@
   /* ================= BOSS ================= */
   function startBoss(id) {
     var B = BOSS[id], st = ST(), sc = Math.max(1, st.atk / B.exp);
-    boss = { id: id, n: B.n, ph: 0, phs: B.ph.length, maxs: [], x: 7.5 * TS, y: 3.2 * TS, r: { gardien: 42, golem: 42, roigob: 34, golemc: 42, wyverne: 34, kraken: 40, hydre: 46 }[id] || 28, st: 'intro', stT: 1.6, t1: 2, t2: 3, t3: 6, hit: 0, col: B.col, vul: 1, armor: 0, wall: 0, burn: 0, frz: 0, inv: 0 };
+    boss = { id: id, n: B.n, ph: 0, phs: B.ph.length, maxs: [], x: 7.5 * TS, y: 3.2 * TS, r: { gardien: 42, golem: 42, roigob: 34, golemc: 42, wyverne: 34, kraken: 40, hydre: 46, vents: 38, fleur: 40, colosse: 46, neant: 34 }[id] || 28, st: 'intro', stT: 1.6, t1: 2, t2: 3, t3: 6, hit: 0, col: B.col, vul: 1, armor: 0, wall: 0, burn: 0, frz: 0, inv: 0 };
     for (var i = 0; i < B.ph.length; i++) boss.maxs.push(Math.round(B.ph[i] * sc));
     boss.hp = boss.max = boss.maxs[0]; boss.cap = Math.ceil(boss.max * 0.05);
     if (id === 'golem') boss.armor = boss.armax = Math.round(boss.max * 0.35);
@@ -916,6 +944,10 @@
     if (id === 'kraken') { boss.y = 3.6 * TS; boss.st = 'sub'; }
     if (id === 'hydre') boss.y = 2.6 * TS;
     if (id === 'reine') boss.shield = 3;
+    if (id === 'vents') boss.st = 'fly';
+    if (id === 'fleur') { boss.y = 2.8 * TS; boss.st = 'closed'; }
+    if (id === 'colosse') { boss.armor = boss.armax = Math.round(boss.max * 0.35); boss.la = 0; }
+    if (id === 'neant') boss.oa = 0;
     sfx('boss'); say(B.n + ' !', 2.5);
   }
   function bossVul(kind) {
@@ -930,6 +962,10 @@
     if (id === 'kraken') return b.st === 'up' ? 1 : 0;
     if (id === 'hydre') return b.frz > 0 ? (kind === 'glace' ? 1.5 : 1) : 0.2;
     if (id === 'reine') { if (ph === 0) return 1; if (ph === 1) return b.shield > 0 ? 0 : 1; return b.st === 'cast' ? 1 : 0.3; }
+    if (id === 'vents') return b.st === 'tired' ? 1 : 0.25;
+    if (id === 'fleur') return b.st === 'open' ? (kind === 'lumiere' ? 2 : 1) : 0.15;
+    if (id === 'colosse') { if (ph === 0) return b.st === 'core' ? 1 : 0; return b.st === 'rest' ? 1 : kind === 'miroir' ? 1.5 : 0.3; }
+    if (id === 'neant') { if (ph === 0) return b.st === 'open' ? 1 : 0.25; if (ph === 1) return b.orbs && (b.orbs[0] || b.orbs[1] || b.orbs[2]) ? 0.2 : 1; if (ph === 2) return b.lit > 0 ? (kind === 'lumiere' ? 1.5 : 1) : 0.1; return kind === 'miroir' ? 1 : b.st === 'cast' ? 1 : 0.4; }
     if (id === 'noctis') { if (ph === 0) return b.st === 'open' ? 1 : 0.25; if (ph === 1) return 1; return b.st === 'cast' ? 1 : 0.3; }
     return 1;
   }
@@ -949,6 +985,14 @@
     if (b.id === 'golemc' && b.ph === 0 && b.st !== 'core') { b.hit = 0.12; addFx(b.x, b.y - b.r, 'Bloqué ! Brise ses 3 cristaux', '#80deea'); return; }
     if (b.id === 'kraken' && b.st !== 'up') { b.hit = 0.12; addFx(b.x, b.y - b.r, 'Il est sous l\'eau ! Coupe ses tentacules', '#80cbc4'); return; }
     if (kind === 'feu' && b.id === 'gardien') b.burn = 3;
+    if (b.id === 'colosse' && b.ph === 0 && b.st !== 'core') {
+      if (kind === 'marteau' || kind === 'bombe' || kind === 'eclair') { var ad2 = Math.min(b.cap * 1.5, Math.round(d * (kind === 'eclair' ? 1.5 : 1))); b.armor -= ad2; b.hit = 0.2; addFx(b.x, b.y - b.r, 'Armure -' + ad2, '#9fa8da'); sfx('hit'); if (b.armor <= 0) { b.armor = 0; b.st = 'core'; b.stT = 5; say('L\'armure étoilée est brisée ! Frappe !', 2); } }
+      else { b.hit = 0.15; addFx(b.x, b.y - b.r, 'Bloqué ! (éclair, marteau ou bombe)', '#9fa8da'); }
+      return;
+    }
+    if (b.id === 'fleur' && b.st !== 'open' && kind === 'lumiere') { b.st = 'open'; b.stT = 4.5; say('La lumière ouvre la fleur ! Frappe !', 2); }
+    if (b.id === 'neant' && b.ph === 2 && kind === 'lumiere') { b.lit = 4.5; dark = 0; say('La lumière révèle Noctis !', 2); }
+    if (b.id === 'fleur' && b.st !== 'open') { b.hit = 0.12; addFx(b.x, b.y - b.r, 'Pétales d\'ombre ! (lumière)', '#ce93d8'); return; }
     var v = bossVul(kind);
     if (v <= 0) { b.hit = 0.12; addFx(b.x, b.y - b.r, 'Bloqué !', '#bdbdbd'); sfx('hit'); return; }
     var dd = Math.max(1, Math.min(b.cap, Math.round(d * v)));
@@ -956,7 +1000,7 @@
     if (b.id === 'sorciere' && b.ph === 0) { b.hits = (b.hits || 0) + 1; if (b.hits >= 3) { b.hits = 0; b.stT = 0; } }
     if (b.id === 'noctis' && b.ph === 1) { b.hits = (b.hits || 0) + 1; if (b.hits >= 4) { b.hits = 0; b.t1 = 0; } }
     if (b.hp <= 0) {
-      if (b.ph + 1 < b.phs) { b.ph++; b.hp = 0; b.st = 'phase'; b.stT = 2; eshots = []; haz = []; sfx('boss'); say(b.ph === 1 ? b.n + ' se relève... PHASE 2 !' : b.n + ' déchaîne toute sa puissance... PHASE 3 !', 3); }
+      if (b.ph + 1 < b.phs) { b.ph++; b.hp = 0; b.st = 'phase'; b.stT = 2; eshots = []; haz = []; sfx('boss'); say(b.ph === 1 ? b.n + ' se relève... PHASE 2 !' : b.ph === 2 ? b.n + ' déchaîne toute sa puissance... PHASE 3 !' : b.n + ' : DERNIÈRE PHASE !', 3); }
       else bossDead();
     }
   }
@@ -970,18 +1014,21 @@
     boss = null; save();
     if (area === 'e') { G.scene = 'dlg'; endingDlg(); return; }
     if (area === 'j') { G.scene = 'dlg'; ending2Dlg(); return; }
+    if (area === 'x') { G.scene = 'dlg'; finalDlg(); return; }
+    if ('klm'.indexOf(area) >= 0) { var mc3 = medalCount('klm'); dlg(b.n, 'Tu as vaincu ' + b.n.toLowerCase() + ' ! Tu reçois l\'' + MEDAL[area] + ', un cœur de vie, 2 cristaux et ' + it.n + ' !' + (mc3 >= 3 ? '|Les 3 étoiles brillent ! La barrière de la Tour du Néant, tout au nord, est tombée. La lumière t\'ouvrira le chemin.' : '|Étoiles du ciel : ' + mc3 + ' sur 3. Retourne voir Séléné au Havre des nuages.'), [{ l: 'Sortir du donjon', f: function () { var ex = DUN[area].ex; warp(ex[0], ex[1], ex[2], ex[3], ex[4]); } }]); return; }
     var nord = 'fghi'.indexOf(area) >= 0, mc = medalCount(nord ? 'fghi' : 'abcd');
     dlg(b.n, 'Tu as vaincu ' + b.n.toLowerCase() + ' ! Tu reçois le ' + MEDAL[area] + ', un cœur de vie, 2 cristaux et ' + it.n + ' !' + (mc >= 4 ? (nord ? '|Les 4 cristaux d\'aurore brillent ! La barrière du palais de la reine, dans la forêt de pins au nord, est tombée.' : '|Les 4 médaillons brillent ! La barrière du Château de l\'ombre, dans les ruines à l\'est, est tombée.') : (nord ? '|Cristaux d\'aurore : ' + mc + ' sur 4. Retourne voir le jarl Sven à Port de Givre.' : '|Médaillons : ' + mc + ' sur 4. Retourne voir le sage Elio au village.')), [{ l: 'Sortir du donjon', f: function () { var ex = DUN[area].ex; warp(ex[0], ex[1], ex[2], ex[3], ex[4]); } }]);
   }
   function updBoss(dt) {
     var b = boss; if (!b) return;
-    if (b.hit > 0) b.hit -= dt; if (b.burn > 0) b.burn -= dt; if (b.fcd > 0) b.fcd -= dt; if (b.gcd > 0) b.gcd -= dt; if (b.frz > 0) { b.frz -= dt; }
+    if (b.hit > 0) b.hit -= dt; if (b.burn > 0) b.burn -= dt; if (b.lit > 0) { b.lit -= dt; if (b.lit <= 0 && b.id === 'neant' && b.ph === 2) dark = 1; } if (b.fcd > 0) b.fcd -= dt; if (b.gcd > 0) b.gcd -= dt; if (b.frz > 0) { b.frz -= dt; }
     var tx = P.x - b.x, ty = P.y - b.y, td = hyp(tx, ty) || 1, ph = b.ph, i;
     b.stT -= dt; b.t1 -= dt; b.t2 -= dt; b.t3 -= dt;
     if (b.st === 'intro') { if (b.stT <= 0) { b.st = b.id === 'gardien' ? 'closed' : 'walk'; b.stT = 2; } return; }
-    if (b.st === 'phase') { b.hp = Math.min(b.maxs[ph], b.hp + b.maxs[ph] * dt / 1.8); if (b.stT <= 0) { b.hp = b.max = b.maxs[ph]; b.cap = Math.ceil(b.max * 0.05); b.st = 'walk'; b.stT = 1.5; if (b.id === 'gardien') b.st = 'walk'; if (b.id === 'golem') b.st = 'roll'; if (b.id === 'noctis' && ph === 2) dark = 1; if (b.id === 'reine' && ph === 1) { b.shield = 3; } if (b.id === 'golemc') b.st = 'walk'; if (b.id === 'kraken') { b.st = 'sub'; b.spawned = 0; } if (b.id === 'wyverne') b.st = 'fly'; b.wall = 0; b.dx = 1; b.dy = 1; } return; }
+    if (b.st === 'phase') { b.hp = Math.min(b.maxs[ph], b.hp + b.maxs[ph] * dt / 1.8); if (b.stT <= 0) { b.hp = b.max = b.maxs[ph]; b.cap = Math.ceil(b.max * 0.05); b.st = 'walk'; b.stT = 1.5; if (b.id === 'gardien') b.st = 'walk'; if (b.id === 'golem') b.st = 'roll'; if (b.id === 'noctis' && ph === 2) dark = 1; if (b.id === 'neant' && ph === 2) dark = 1; if (b.id === 'neant' && ph === 3) dark = 0; if (b.id === 'neant' && ph === 1) { b.orbs = [1, 1, 1]; b.oa = 0; } if (b.id === 'vents') b.st = 'fly'; if (b.id === 'fleur') b.st = 'closed'; if (b.id === 'colosse') { b.st = 'laser'; b.stT = 4; } if (b.id === 'reine' && ph === 1) { b.shield = 3; } if (b.id === 'golemc') b.st = 'walk'; if (b.id === 'kraken') { b.st = 'sub'; b.spawned = 0; } if (b.id === 'wyverne') b.st = 'fly'; b.wall = 0; b.dx = 1; b.dy = 1; } return; }
     if (b.frz > 0) return;
     var dmg = 6 + DUN[area].tier * 3;
+    if (b.id === 'vents' || b.id === 'fleur' || b.id === 'colosse') dmg *= 1.3; if (b.id === 'neant') dmg *= 1.6;
     if (b.id === 'roigob') {
       var sp = ph ? 95 : 70;
       if (b.st === 'walk') { moveEnt(b, tx / td * sp, ty / td * sp, dt, b.r * 0.8); if (b.stT <= 0) { b.st = ph && Math.random() < 0.5 ? 'rise' : 'tele'; b.stT = ph ? 0.5 : 0.6; b.cx = tx / td; b.cy = ty / td; b.tx2 = P.x; b.ty2 = P.y; } if (b.t1 <= 0) { b.t1 = ph ? 2.2 : 3; aimShot(b.x, b.y, 250, dmg, '#a1887f', 0.3, 3); } if (ph && b.t3 <= 0) { b.t3 = 9; if (foes.length < 4) { placeFoe('gob', 2); placeFoe('gob', 2); } } }
@@ -1084,10 +1131,59 @@
         else b.st = 'walk';
       }
     }
+    else if (b.id === 'vents') {
+      if (b.st === 'fly') { b.ft2 = (b.ft2 || 0) + dt * (ph ? 1.3 : 1); b.x = 7.5 * TS + Math.cos(b.ft2 * 0.9) * 4.5 * TS; b.y = 4.5 * TS + Math.sin(b.ft2 * 1.8) * 2.2 * TS;
+        var pa2 = Math.atan2(P.y - b.y, P.x - b.x); P.x += Math.cos(pa2) * 70 * dt; P.y += Math.sin(pa2) * 70 * dt; P.x = clamp(P.x, TS * 1.4, VW - TS * 1.4); P.y = clamp(P.y, TS * 1.4, ROWS * TS - TS * 1.4);
+        if (b.t1 <= 0) { b.t1 = ph ? 1.4 : 1.9; aimShot(b.x, b.y, 230, dmg, '#e1f5fe', 0.25, 3); }
+        if (b.stT <= 0) { b.st = 'tired'; b.stT = ph ? 2.8 : 3.4; sfx('boom'); say('Le gardien des vents est essoufflé ! Frappe !', 1.5); } }
+      else if (b.st === 'tired') { if (b.stT <= 0) { b.st = 'fly'; b.stT = ph ? 4.5 : 5.5; ring(b.x, b.y, ph ? 14 : 10, 170, dmg * 0.8, '#b3e5fc', t); } }
+      else { b.st = 'fly'; b.stT = 5; }
+      if (ph && b.t3 <= 0) { b.t3 = 9; if (foes.length < 3) placeFoe('harpie', 8); }
+    } else if (b.id === 'fleur') {
+      if (ph) dark = 170;
+      if (b.st === 'open') { if (b.stT <= 0) { b.st = 'closed'; } }
+      if (b.t1 <= 0) { b.t1 = ph ? 1.5 : 2; aimShot(b.x, b.y, 220, dmg, '#ab47bc', 0.3, ph ? 5 : 3); }
+      if (b.t2 <= 0) { b.t2 = ph ? 3 : 4; for (i = 1; i <= 8; i++) haz.push({ x: b.x + tx / td * i * 55, y: b.y + ty / td * i * 55, r: 24, t: 0.5 + i * 0.1, dmg: dmg }); }
+      if (b.t3 <= 0) { b.t3 = ph ? 7 : 10; var no = 0; for (i = 0; i < foes.length; i++) if (!foes[i].dead) no++; if (no < 3) placeFoe('ombre', 8); }
+    } else if (b.id === 'colosse') {
+      if (ph === 0) {
+        if (b.st === 'core') { if (b.stT <= 0) { b.st = 'walk'; b.armor = b.armax; say('L\'armure se reforme !', 1.5); } }
+        else { moveEnt(b, tx / td * 40, ty / td * 40, dt, b.r * 0.8); if (b.t1 <= 0) { b.t1 = 2.2; aimShot(b.x, b.y, 240, dmg, '#9fa8da', 0.25, 3); } if (b.t2 <= 0) { b.t2 = 3.2; haz.push({ x: b.x, y: b.y, r: 70, t: 0.7, dmg: dmg * 1.2, ring: 10 }); } }
+      } else {
+        if (b.st === 'laser') { b.la += dt * 0.9; for (i = 0; i < 4; i++) { var la = b.la + i * PI / 2, d2; for (d2 = 1; d2 <= 6; d2++) { var lx2 = b.x + Math.cos(la) * d2 * 48, ly2 = b.y + Math.sin(la) * d2 * 48; if (hyp(lx2 - P.x, ly2 - P.y) < 22) hurtMe(dmg, lx2, ly2); } } if (b.t1 <= 0) { b.t1 = 1.6; aimShot(b.x, b.y, 200, dmg, '#fff59d', 0, 1); } if (b.stT <= 0) { b.st = 'rest'; b.stT = 3; say('Le colosse recharge ! Frappe !', 1.5); } }
+        else if (b.st === 'rest') { if (b.stT <= 0) { b.st = 'laser'; b.stT = 5; } }
+        else { b.st = 'laser'; b.stT = 5; }
+      }
+    } else if (b.id === 'neant') {
+      if (ph === 0) {
+        if (b.st === 'walk') { moveEnt(b, tx / td * 95, ty / td * 95, dt, b.r * 0.8); if (b.stT <= 0) { b.st = 'tele'; b.stT = 0.5; b.cx = tx / td; b.cy = ty / td; } if (b.t1 <= 0) { b.t1 = 2.4; aimShot(b.x, b.y, 300, dmg, '#7e57c2', 0.2, 3); } }
+        else if (b.st === 'tele') { if (b.stT <= 0) { b.st = 'dash'; b.stT = 0.4; } }
+        else if (b.st === 'dash') { moveEnt(b, b.cx * 580, b.cy * 580, dt, b.r * 0.8); if (b.stT <= 0) { b.st = 'open'; b.stT = 1.6; } }
+        else if (b.st === 'open') { if (b.stT <= 0) { b.st = 'walk'; b.stT = 2.2; } }
+        else b.st = 'walk';
+      } else if (ph === 1) {
+        if (!b.orbs) b.orbs = [1, 1, 1];
+        b.oa += dt * 1.1; moveEnt(b, tx / td * 40, ty / td * 40, dt, b.r * 0.8);
+        for (i = 0; i < 3; i++) if (b.orbs[i]) { var op3 = orbPos(i); if (hyp(op3.x - P.x, op3.y - P.y) < 24) hurtMe(dmg, op3.x, op3.y); }
+        if (!b.orbs[0] && !b.orbs[1] && !b.orbs[2]) { b.ot = (b.ot || 0) + dt; if (b.ot > 7) { b.ot = 0; b.orbs = [1, 1, 1]; say('Les orbes d\'ombre se reforment !', 1.5); } }
+        if (b.t1 <= 0) { b.t1 = 2.6; ring(b.x, b.y, 10, 165, dmg, '#7e57c2', t * 0.7); }
+        if (b.t3 <= 0) { b.t3 = 9; var no2 = 0; for (i = 0; i < foes.length; i++) if (!foes[i].dead) no2++; if (no2 < 3) { placeFoe('ombre', 10); placeFoe('ombre', 10); } }
+      } else if (ph === 2) {
+        if (b.stT <= 0) { b.stT = 2.6; tpBoss(b); }
+        if (b.t1 <= 0) { b.t1 = 1.8; for (i = 0; i < 3; i++) eshots.push({ x: b.x + (i - 1) * 24, y: b.y, vx: 0, vy: 0, life: 4, dmg: dmg, col: '#b388ff', hom: true, ghost: true, hs: 150 }); }
+        if (b.t2 <= 0) { b.t2 = 1.3; haz.push({ x: P.x + rnd(-30, 30), y: P.y + rnd(-30, 30), r: 30, t: 0.85, dmg: dmg }); }
+      } else {
+        if (b.st === 'walk') { moveEnt(b, tx / td * 75, ty / td * 75, dt, b.r * 0.8); if (b.stT <= 0) { b.st = 'cast'; b.stT = 1.6; } if (b.t2 <= 0) { b.t2 = 1.6; var wx3 = rnd(2, 13), vt = Math.random() < 0.5; for (i = 1; i < 10; i++) haz.push({ x: vt ? (wx3 + 0.5) * TS : i * TS * 1.6, y: vt ? i * TS * 1.1 : (rnd(2, 8) + 0.5) * TS, r: 24, t: 0.9, dmg: dmg }); } }
+        else if (b.st === 'cast') { if (b.stT <= 0) { b.st = 'dash'; b.stT = 0.4; b.cx = tx / td; b.cy = ty / td; ring(b.x, b.y, 16, 165, dmg, '#9575cd', t); } }
+        else if (b.st === 'dash') { moveEnt(b, b.cx * 600, b.cy * 600, dt, b.r * 0.8); if (b.stT <= 0) { b.st = 'walk'; b.stT = 2.4; } }
+        else b.st = 'walk';
+        if (b.t1 <= 0) { b.t1 = 2; eshots.push({ x: b.x, y: b.y, vx: tx / td * 170, vy: ty / td * 170, life: 5, dmg: dmg * 1.3, col: '#ffd54f', r: 14 }); }
+      }
+    }
     if (td < b.r + 14 && b.st !== 'rise' && b.st !== 'air' && !(b.id === 'wyverne' && b.st === 'fly')) hurtMe(dmg, b.x, b.y);
   }
   function orbPos(i) { return { x: boss.x + Math.cos(boss.oa + i * TAU / 3) * 84, y: boss.y + Math.sin(boss.oa + i * TAU / 3) * 84 }; }
-  function orbHit(x, y, rad) { if (!boss || boss.id !== 'golemc' || boss.ph !== 0 || boss.st === 'core') return false; for (var i = 0; i < 3; i++) if (boss.orbs[i]) { var o = orbPos(i); if (hyp(o.x - x, o.y - y) < rad + 14) { boss.orbs[i] = 0; addFx(o.x, o.y, 'Crac !', '#80deea'); sfx('hit'); return true; } } return false; }
+  function orbHit(x, y, rad) { if (!boss || !((boss.id === 'golemc' && boss.ph === 0 && boss.st !== 'core') || (boss.id === 'neant' && boss.ph === 1 && boss.orbs))) return false; for (var i = 0; i < 3; i++) if (boss.orbs[i]) { var o = orbPos(i); if (hyp(o.x - x, o.y - y) < rad + 14) { boss.orbs[i] = 0; addFx(o.x, o.y, 'Crac !', '#80deea'); sfx('hit'); return true; } } return false; }
   function bossHook() { var b = boss; if (b.id === 'wyverne' && b.st === 'fly' && !(b.gcd > 0)) { b.st = 'ground'; b.stT = 3.5; b.ah = 0; sfx('boom'); say('Le grappin fait tomber la wyverne !', 2); } else { addFx(b.x, b.y - b.r, 'Accroché !', '#ffd23f'); } }
   function tpBoss(b) { var tr = 0, nx, ny; do { nx = rint(2, 13); ny = rint(2, 8); tr++; } while (tr < 40 && (SOLID.indexOf(map[ny][nx]) >= 0 || hyp((nx + 0.5) * TS - P.x, (ny + 0.5) * TS - P.y) < 220)); b.x = (nx + 0.5) * TS; b.y = (ny + 0.5) * TS; addFx(b.x, b.y, '✦', '#ce93d8'); }
   /* ================= PERSONNAGES ET QUÊTES ================= */
@@ -1114,6 +1210,7 @@
   function cnt(tp) { var n = 0; for (var i = 0; i < LOOT.length; i++) if (LOOT[i].t === tp && S.got[LOOT[i].id]) n++; return n; }
   function qHint(id) {
     var st = S.q[id];
+    if (QN3[id]) return hint3(id);
     if (id === 'main') return medalCount('abcd') >= 4 ? (S.beaten.e ? 'Terminé ! Le capitaine Mora (côte au sud-ouest) t\'emmène aux Terres gelées.' : 'Entre dans le Château de l\'ombre, dans les ruines à l\'est du village.') : 'Médaillons : ' + medalCount('abcd') + '/4. ' + mainHint();
     if (st === 2 || st === 'fini') return 'Terminée !';
     if (id === 'herbo') return 'Champignons dorés : ' + cnt('champi') + '/6. Ils poussent dans la forêt, au nord-est.';
@@ -1148,6 +1245,7 @@
     npcs.push({ id: id, x: x * TS, y: y * TS });
   }
   function qMark(id) {
+    var m3 = mark3(id); if (m3 !== null) return m3;
     var q2 = { mora: '', sven: '', bjorn: 'peche', freya: 'renard', lumi: 'bestiaire', astrid: 'aurores', kira: 'traineau', ragnar: 'arene2', lac: 'lac', olaf: 'yeti' }[id];
     if (q2 !== undefined) { if (!q2) return id === 'sven' && !S.q.nord ? '!' : id === 'mora' && S.beaten.e && !S.nord ? '!' : ''; var s3 = S.q[q2]; if (!s3) return '!'; if (s3 === 2) return ''; if ((q2 === 'yeti') && s3 === 3) return '?'; if (q2 === 'renard' && S.fox) return '?'; if (q2 === 'aurores' && cnt('aurore') >= 5) return '?'; if (q2 === 'peche' && ((s3 === 1 && nFish() >= 5) || (s3 === 4 && nFish() >= 10))) return '?'; if (q2 === 'bestiaire' && ((s3 === 1 && bestCount() >= 12) || (s3 === 4 && bestCount() >= 22))) return '?'; return ''; }
     var q = { sage: 'main', rosa: 'herbo', fermier: 'troc', gaston: 'troc', marc: 'troc', theo: 'apprenti', leon: 'lettres', clara: 'lili', sphinx: 'sphinx', fleche: 'course', brutus: 'arene', chasseur: 'chasse', anna: 'fantome' }[id];
@@ -1168,6 +1266,7 @@
   function dlg(name, text, choices, who) { var id = who || null; if (!id) for (var k in NPC) if (NPC[k].n === name) id = k; DLG = { name: name, who: id, pages: text.split('|'), p: 0, c: 0, ch: choices || null, btns: [] }; G.scene = 'dlg'; sfx('talk'); if (id) for (var i = 0; i < npcs.length; i++) if (npcs[i].id === id) { npcs[i].hop = 0.5; if (/merci|bravo|incroyable|champion/i.test(text)) for (var h3 = 0; h3 < 3; h3++) fx.push({ x: npcs[i].x - 14 + h3 * 14, y: npcs[i].y - 40 - h3 * 6, s: '♥', col: '#ff4081', t: 1.4, big: true }); } }
   function reward(code) { giveCode(code); }
   function talk(n) {
+    if (talk3(n)) return;
     if (talk2(n)) return;
     var id = n.id, N = NPC[id], q = S.q, nm = N.n;
     if (id === 'sage') {
@@ -1245,19 +1344,20 @@
     for (var j = 0; j < 3; j++) (function (j) { ch.push({ l: R[1][j], f: function () {
       if (j !== R[2]) { dlg(nm, 'FAUX ! Reviens quand tu seras plus sage.'); return; }
       if (i < 2) { riddle(i + 1, set, who); return; }
-      S.q[who] = 2; dlg(nm, 'Trois bonnes réponses ! Tu mérites mon trésor.'); giveItem(who === 'lac' ? makeItem('epee', 6, 2) : makeItem('epee', 3, 2)); sfx('chest');
+      S.q[who] = 2; dlg(nm, 'Trois bonnes réponses ! Tu mérites mon trésor.'); giveItem(who === 'echo' ? makeItem('bouclier', 9, 3) : who === 'lac' ? makeItem('epee', 6, 2) : makeItem('epee', 3, 2)); sfx('chest');
     } }); })(j);
     dlg(nm, (i === 0 ? 'Réponds à mes 3 énigmes et tu seras récompensé.|' : '') + 'Énigme ' + (i + 1) + ' : ' + R[0], ch);
   }
   function arenaWave() {
-    var w = S.arena, nn = S.arenaN, tr = nn ? 7 : 4, lists = nn ? [['loupn', 'loupn', 'bandit', 'bandit'], ['yeti', 'golemg', 'esprit', 'esprit'], ['salamandre', 'salamandre', 'golemg', 'yeti']] : [['gob', 'gob', 'gob', 'gob'], ['skel', 'skel', 'archer', 'archer'], ['golemp', 'golemp', 'magegob', 'skel']];
+    var w = S.arena, nn = S.arenaN, tr = nn === 2 ? 9 : nn ? 7 : 4, lists = nn === 2 ? [['harpie', 'harpie', 'nuagin', 'nuagin'], ['chevalier', 'oeil', 'golemstar', 'harpie'], ['ombre', 'ombre', 'chevalier', 'golemstar']] : nn ? [['loupn', 'loupn', 'bandit', 'bandit'], ['yeti', 'golemg', 'esprit', 'esprit'], ['salamandre', 'salamandre', 'golemg', 'yeti']] : [['gob', 'gob', 'gob', 'gob'], ['skel', 'skel', 'archer', 'archer'], ['golemp', 'golemp', 'magegob', 'skel']];
     for (var i = 0; i < lists[w - 1].length; i++) placeFoe(lists[w - 1][i], tr);
-    if (w === 3) { var e2 = placeFoe(nn ? 'yeti' : 'skel', tr); if (e2) { e2.elite = true; e2.hp = e2.max = e2.max * 4; e2.r *= 1.4; } }
+    if (w === 3) { var e2 = placeFoe(nn === 2 ? 'chevalier' : nn ? 'yeti' : 'skel', tr); if (e2) { e2.elite = true; e2.hp = e2.max = e2.max * 4; e2.r *= 1.4; } }
     say('Vague ' + w + ' sur 3 !', 2);
   }
   function arenaCheck() {
     for (var i = 0; i < foes.length; i++) if (!foes[i].dead) return;
     if (S.arena < 3) { S.arena++; arenaWave(); }
+    else if (S.arenaN === 2) { S.arena = 0; S.arenaN = 0; S.q.arene3 = 2; dlg('Le gardien céleste', 'Les étoiles elles-mêmes t\'applaudissent ! Voici l\'armure des étoiles.'); giveItem(makeItem('armure', 9, 3)); sfx('chest'); }
     else if (S.arenaN) { S.arena = 0; S.arenaN = 0; S.q.arene2 = 2; dlg('Ragnar le champion', 'PAR MA BARBE ! Tu as survécu ! Tu es le nouveau champion du Nord. Voici mon armure légendaire.'); giveItem(makeItem('armure', 7, 3)); sfx('chest'); }
     else { S.arena = 0; S.q.arene = 2; dlg('Brutus le gladiateur', 'INCROYABLE ! Tu as survécu aux 3 vagues ! Voici ton armure épique, champion.'); giveItem(makeItem('armure', 4, 2)); sfx('chest'); }
   }
@@ -1474,8 +1574,197 @@
     return 'Les 4 cristaux d\'aurore brillent ! Le palais de la reine est dans la forêt de pins, au nord.';
   }
   function ending2Dlg() {
-    dlg('La reine des glaces', 'Non... ma glace... Pardonne-moi, maître Noctis...|(La reine redevient une simple femme. Le sort de Noctis est brisé.)|Merci, jeune héros. Noctis m\'avait ensorcelée. Il t\'attend dans la Tour du Néant, au-dessus des nuages...|FIN DU CHAPITRE 2. Bravo ! La suite de l\'aventure arrive bientôt. Tu peux continuer à explorer, pêcher et finir tes quêtes.', [{ l: 'Retourner au port', f: function () { warp('n', 1, 3, 7.5, 7.5); } }]);
+    dlg('La reine des glaces', 'Non... ma glace... Pardonne-moi, maître Noctis...|(La reine redevient une simple femme. Le sort de Noctis est brisé.)|Merci, jeune héros. Noctis m\'avait ensorcelée. Il t\'attend dans la Tour du Néant, au-dessus des nuages...|FIN DU CHAPITRE 2. Bravo ! Pour monter aux nuages, va voir Pip l\'aéronaute, sur le quai de Port de Givre.', [{ l: 'Retourner au port', f: function () { warp('n', 1, 3, 7.5, 7.5); } }]);
   }
+  /* ================= CHAPITRE 3 : LA TOUR DU NÉANT (données) ================= */
+  var BIOME3 = ['DDDDDD', 'UUDDEE', 'AAUEEE', 'ABAAEU', 'AAAUUU'];
+  WORLD.v = { biome: BIOME3, village: [1, 3], n: 'Îles du ciel' };
+  var VILLAGE3 = ['VVVVVV....VVVVVV', 'V..HHH....HHH..V', 'V..HHH....HHH..V', 'V..............V', '................', '.......WW.......', '................', 'V..............V', 'V..HHH....HHH..V', 'V..HHH....HHH..V', 'VVVVVV....VVVVVV'];
+  BTIER.A = 8; BTIER.B = 8; BTIER.E = 8; BTIER.U = 9; BTIER.D = 10;
+  BFOES.A = ['harpie', 'nuagin', 'harpie', 'oeil']; BFOES.E = ['nuagin', 'harpie', 'chevalier', 'oeil']; BFOES.U = ['golemstar', 'oeil', 'chevalier', 'harpie']; BFOES.D = ['ombre', 'chevalier', 'ombre', 'golemstar'];
+  BNAME.A = 'Mer de nuages'; BNAME.B = 'Havre des nuages'; BNAME.E = 'Jardins célestes'; BNAME.U = 'Ruines célestes'; BNAME.D = 'Terres du Néant';
+  MATN.push('céleste', 'du néant', 'divin');
+  CLOSED['v1,3|s'] = 0; CLOSED['v5,3|s'] = 1; CLOSED['v5,1|s'] = 1; CLOSED['v5,3|n'] = 1; CLOSED['v4,2|n'] = 1; CLOSED['v0,4|n'] = 1; CLOSED['v4,2|s'] = 1;
+  var EN3 = {
+    harpie: { n: 'Harpie', hp: 14, atk: 6, sp: 100, r: 15, col: '#ce93d8', xp: 8, beh: 'bat', shoot: 1, look: 'bat' },
+    nuagin: { n: 'Nuagin', hp: 12, atk: 5, sp: 55, r: 17, col: '#f3e5f5', xp: 6, beh: 'wander', look: 'slime' },
+    oeil: { n: 'Œil volant', hp: 16, atk: 6, sp: 0, r: 16, col: '#fff', xp: 9, beh: 'turret' },
+    golemstar: { n: 'Golem étoilé', hp: 34, atk: 8, sp: 45, r: 20, col: '#5c6bc0', xp: 14, beh: 'chase', armor: 1, eclair: 2, look: 'golemp' },
+    chevalier: { n: 'Chevalier noir', hp: 30, atk: 8, sp: 80, r: 18, col: '#37474f', xp: 13, beh: 'chase' },
+    ombre: { n: 'Ombre', hp: 16, atk: 7, sp: 75, r: 16, col: '#4a148c', xp: 10, beh: 'ghost', phys: 0.3, lumiere: 3, look: 'fantome' },
+    dragonn: { n: 'Dragon des nuages', hp: 260, atk: 12, sp: 95, r: 34, col: '#90caf9', xp: 200, beh: 'charger', quest: 'dragon', look: 'yeti', tier: 9 }
+  };
+  for (var ek3 in EN3) EN[ek3] = EN3[ek3];
+  var FEAT3 = {
+    'v1,3': [{ t: 'village3' }],
+    'v0,4': [{ t: 'ent', x: 7, y: 2, d: 'k' }, { t: 'sign', x: 4, y: 4, s: 'Temple des vents.' }],
+    'v4,2': [{ t: 'band', x: 3, y: 1, w: 2, h: 9, c: 'V' }, { t: 'sign', x: 1, y: 2, s: 'Le vide... Des bottes magiques permettraient de sauter par-dessus en roulade.' }],
+    'v5,2': [{ t: 'ent', x: 7, y: 2, d: 'l' }, { t: 'sign', x: 10, y: 4, s: 'Jardin suspendu.' }],
+    'v4,4': [{ t: 'band', x: 11, y: 1, w: 2, h: 9, c: 'V' }],
+    'v5,4': [{ t: 'ent', x: 7, y: 2, d: 'm' }, { t: 'sign', x: 4, y: 4, s: 'Sanctuaire des étoiles.' }],
+    'v2,1': [{ t: 'sign', x: 4, y: 3, s: 'Attention : les Terres du Néant, au nord, sont très dangereuses !' }],
+    'v2,0': [{ t: 'ent', x: 7, y: 2, d: 'x' }, { t: 'rowZ', x: 6, y: 3, w: 4 }, { t: 'sign', x: 3, y: 5, s: 'La Tour du Néant. Il faut les 3 étoiles du ciel.' }],
+    'v0,2': [{ t: 'wind', x: 3, y: 3, w: 9, h: 2, c: '>' }],
+    'v2,4': [{ t: 'wind', x: 5, y: 2, w: 2, h: 6, c: '^' }],
+    'v3,3': [{ t: 'boss', id: 'dragonn', x: 8, y: 5 }, { t: 'wind', x: 2, y: 7, w: 5, h: 2, c: '<' }],
+    'v0,3': [{ t: 'cave', x: 3, y: 2, c: 'u', to: 6 }],
+    'v3,1': [{ t: 'cave', x: 12, y: 7, c: 'K', to: 7 }],
+    'v2,2': [{ t: 'npc', id: 'boreas', x: 4, y: 3 }],
+    'v4,1': [{ t: 'npc', id: 'arrivee3', x: 10, y: 5 }],
+    'v3,2': [{ t: 'npc', id: 'celeste', x: 7, y: 2 }],
+    'v0,1': [{ t: 'npc', id: 'echo', x: 7, y: 3 }],
+    'v1,4': [{ t: 'chest', x: 12, y: 7, id: 'v1', it: 'g250' }],
+    'v4,3': [{ t: 'chest', x: 3, y: 2, id: 'v2', it: 'item:any:9:2' }]
+  };
+  for (var fk3 in FEAT3) FEAT[fk3] = (FEAT[fk3] || []).concat(FEAT3[fk3]);
+  LOOT.push({ id: 'mo1', k: 'v0,2', x: 7, y: 7, t: 'mouton' }, { id: 'mo2', k: 'v2,3', x: 11, y: 3, t: 'mouton' }, { id: 'mo3', k: 'v3,4', x: 6, y: 7, t: 'mouton' }, { id: 'mo4', k: 'v4,3', x: 10, y: 7, t: 'mouton' }, { id: 'mo5', k: 'v0,4', x: 12, y: 7, t: 'mouton' },
+    { id: 'et1', k: 'v1,2', x: 12, y: 8, t: 'etoile' }, { id: 'et2', k: 'v3,0', x: 3, y: 8, t: 'etoile' }, { id: 'et3', k: 'v5,1', x: 12, y: 2, t: 'etoile' }, { id: 'et4', k: 'v4,0', x: 12, y: 8, t: 'etoile' }, { id: 'et5', k: 'v1,1', x: 3, y: 7, t: 'etoile' }, { id: 'et6', k: 'v3,4', x: 12, y: 2, t: 'etoile' },
+    { id: 'gr1', k: 'v4,2', x: 12, y: 8, t: 'graine' }, { id: 'gr2', k: 'v5,3', x: 3, y: 2, t: 'graine' }, { id: 'gr3', k: 'v0,0', x: 12, y: 8, t: 'graine' }, { id: 'gr4', k: 'v5,0', x: 3, y: 8, t: 'graine' });
+  CAVE[6] = 'item:any:9:3'; CAVE[7] = 'item:arme:9:2';
+  var SKY = ['#8fb8e6', '#87b0de', '#3e5878', '#55739a'];
+  DUN.k = { n: 'Temple des vents', tier: 8, ex: ['v', 0, 4, 7.5, 3.6], col: SKY,
+    edges: [['1,2', '0,2', 'o'], ['1,2', '2,2', 'o'], ['1,2', '1,1', 'L'], ['1,1', '0,1', 'O'], ['1,1', '1,0', 'X'], ['0,1', '0,0', 'o']],
+    rooms: { '1,2': { p: 'hall', f: ['harpie', 'nuagin'] }, '0,2': { p: 'pillars', f: ['harpie', 'harpie', 'oeil'], puz: { t: 'kill', chest: 'cle' } }, '2,2': { p: 'slide', f: [], chest: 'item:any:8:2' },
+      '1,1': { p: 'plain', f: ['chevalier', 'harpie'], puz: { t: 'plates', n: 3, opens: [3] } }, '0,1': { p: 'cross', f: ['oeil', 'harpie', 'nuagin'], puz: { t: 'kill', chest: 'vent' } },
+      '0,0': { p: 'jump', f: ['harpie'], chest: 'grandecle' }, '1,0': { p: 'boss', boss: 'vents' } } };
+  DUN.l = { n: 'Jardin suspendu', tier: 8, ex: ['v', 5, 2, 7.5, 3.6], col: ['#7da36a', '#779c64', '#2c4422', '#3e5c31'],
+    edges: [['1,2', '1,1', 'o'], ['1,2', '0,2', 'o'], ['1,2', '2,2', 'L'], ['1,1', '2,1', 'O'], ['1,1', '1,0', 'X'], ['1,1', '0,1', 'o']],
+    rooms: { '1,2': { p: 'hall', f: ['nuagin', 'chevalier'] }, '0,2': { p: 'plain', f: ['harpie', 'oeil'], puz: { t: 'torches', chest: 'cle' } }, '1,1': { p: 'plain', f: ['chevalier', 'oeil'], puz: { t: 'crystals', opens: [3] } },
+      '2,2': { p: 'pillars', f: ['ombre', 'chevalier', 'harpie'], puz: { t: 'kill', chest: 'lumiere' } }, '2,1': { p: 'shadowC', f: ['ombre', 'ombre'], chest: 'grandecle' },
+      '0,1': { p: 'pillars', dark: 1, f: ['ombre', 'oeil'], elite: 'chevalier', puz: { t: 'kill', chest: 'item:any:8:3' } }, '1,0': { p: 'boss', boss: 'fleur' } } };
+  DUN.m = { n: 'Sanctuaire des étoiles', tier: 9, ex: ['v', 5, 4, 7.5, 3.6], col: ['#4b4f8a', '#464a82', '#1a1c3a', '#2a2d58'],
+    edges: [['1,2', '1,1', 'L'], ['1,2', '0,2', 'o'], ['1,2', '2,2', 'o'], ['1,1', '1,0', 'X'], ['1,1', '0,1', 'O'], ['0,1', '0,0', 'o'], ['1,1', '2,1', 'o']],
+    rooms: { '1,2': { p: 'hall', f: ['golemstar', 'oeil'] }, '0,2': { p: 'cross', f: ['chevalier', 'harpie', 'oeil'], puz: { t: 'kill', chest: 'cle' } }, '2,2': { p: 'pillars', f: ['golemstar', 'harpie'], puz: { t: 'kill', chest: 'potion' } },
+      '1,1': { p: 'plain', f: ['chevalier', 'ombre'], puz: { t: 'crystals', opens: [4] } }, '2,1': { p: 'jumpH', f: ['oeil'], chest: 'miroir' },
+      '0,1': { p: 'shadowC', f: ['ombre', 'golemstar'], chest: 'grandecle' }, '0,0': { p: 'cross', dark: 1, f: ['ombre'], elite: 'golemstar', puz: { t: 'kill', chest: 'item:any:9:3' } }, '1,0': { p: 'boss', boss: 'colosse' } } };
+  DUN.x = { n: 'Tour du Néant', tier: 10, ex: ['v', 2, 0, 7.5, 4.6], col: ['#2b2236', '#261e30', '#0b0710', '#1a1322'],
+    edges: [['1,3', '0,3', 'o'], ['1,3', '2,3', 'o'], ['1,3', '1,2', 'L'], ['1,2', '0,2', 'O'], ['1,2', '2,2', 'O'], ['0,2', '0,1', 'o'], ['2,2', '2,1', 'o'], ['1,2', '1,1', 'L'], ['1,1', '1,0', 'X']],
+    rooms: { '1,3': { p: 'hall', f: ['ombre', 'chevalier', 'ombre'] }, '0,3': { p: 'slide', f: [], chest: 'cle' }, '2,3': { p: 'plain', f: ['golemstar', 'ombre'], puz: { t: 'crystals', chest: 'cle' } },
+      '1,2': { p: 'plain', f: ['chevalier', 'chevalier', 'oeil'], puz: { t: 'torches', opens: [3, 4] } }, '0,2': { p: 'pillars', dark: 1, f: ['ombre', 'ombre', 'chevalier'], puz: { t: 'kill', chest: 'item:any:10:2' } },
+      '2,2': { p: 'lavaC', f: ['golemstar', 'harpie'], puz: { t: 'kill', chest: 'potion' } }, '0,1': { p: 'bridgeR', f: ['harpie', 'harpie'], chest: 'grandecle' },
+      '2,1': { p: 'jump', f: ['oeil', 'harpie'], chest: 'item:any:10:3' }, '1,1': { p: 'jump', f: ['ombre', 'chevalier'], elite: 'chevalier' }, '1,0': { p: 'boss', boss: 'neant' } } };
+  BOSS.vents = { n: 'Le gardien des vents', ph: [340, 350], exp: 40, col: '#90caf9', xp: 800 };
+  BOSS.fleur = { n: 'La fleur d\'ombre', ph: [350, 360], exp: 42, col: '#6a1b9a', xp: 850 };
+  BOSS.colosse = { n: 'Le colosse étoilé', ph: [380, 380], exp: 45, col: '#3949ab', xp: 900 };
+  BOSS.neant = { n: 'Noctis, seigneur du Néant', ph: [400, 420, 440, 480], exp: 50, col: '#311b92', xp: 2000 };
+  MEDAL.k = 'Étoile du vent'; MEDAL.l = 'Étoile de lumière'; MEDAL.m = 'Étoile des astres';
+  var NPC3 = {
+    pip: { n: 'Pip l\'aéronaute', col: '#ffb300' }, selene: { n: 'Séléné l\'oracle', col: '#9575cd' }, orion: { n: 'Orion le marchand', col: '#26a69a' }, vulcain: { n: 'Vulcain le forgeron', col: '#bf360c' },
+    nimbus: { n: 'Nimbus le berger', col: '#90a4ae' }, stella: { n: 'Stella l\'astronome', col: '#3949ab' }, lys: { n: 'Lys la jardinière', col: '#66bb6a' }, kael: { n: 'Kael le chevalier', col: '#455a64' },
+    boreas: { n: 'Boréas le vieux pilote', col: '#8d6e63' }, arrivee3: { n: 'Juge des vents', col: '#7986cb' }, celeste: { n: 'Le gardien céleste', col: '#ffd54f' }, echo: { n: 'L\'écho des nuages', col: '#e1f5fe', big: 1 }
+  };
+  for (var nk3 in NPC3) NPC[nk3] = NPC3[nk3];
+  var LOOK3 = {
+    pip: { hair: '#ff7043', acc: 'lunettes', v: 640 }, selene: { hair: '#e1bee7', acc: 'mage', v: 520 }, orion: { hair: '#263238', acc: 'casquette', fc: '#26a69a', v: 380 }, vulcain: { hair: '#bf360c', acc: 'chauve', beard: '#bf360c', v: 170 },
+    nimbus: { hair: '#eceff1', acc: 'chapeau', fc: '#90a4ae', beard: '#eceff1', v: 260 }, stella: { hair: '#1a237e', acc: 'longs', v: 600 }, lys: { hair: '#a5d6a7', acc: 'couettes', v: 720 }, kael: { hair: '#424242', acc: 'casque', v: 230 },
+    boreas: { hair: '#bdbdbd', acc: 'lunettes', beard: '#bdbdbd', v: 210 }, arrivee3: { hair: '#212121', acc: 'casquette', fc: '#7986cb', v: 430 }, celeste: { hair: '#ffd54f', acc: 'gladiateur', v: 190 }, echo: { acc: 'sphinx', v: 360 }
+  };
+  for (var lk3 in LOOK3) LOOK[lk3] = LOOK3[lk3];
+  var QN3 = { ciel: 1, moutons: 1, etoiles: 1, graines: 1, dragon: 1, course3: 1, arene3: 1, echo: 1 };
+  QN.ciel = 'Les étoiles du ciel'; QN.moutons = 'Les moutons-nuages'; QN.etoiles = 'Les étoiles filantes'; QN.graines = 'Les graines de lumière'; QN.dragon = 'Le dragon des nuages';
+  QN.course3 = 'La course des vents'; QN.arene3 = 'L\'épreuve céleste'; QN.echo = 'Les énigmes de l\'écho';
+  var RIDDLES3 = [
+    ['Je suis plein de trous, mais je retiens l\'eau. Qui suis-je ?', ['Une éponge', 'Un panier', 'Un nuage'], 0],
+    ['Plus je sèche, plus je suis mouillée. Qui suis-je ?', ['La pluie', 'Une serviette', 'Une flaque'], 1],
+    ['On me voit une fois dans une minute, deux fois dans un moment, et jamais dans cent ans. Qui suis-je ?', ['Le temps', 'Le soleil', 'La lettre M'], 2]
+  ];
+  SONGS.ciel = { bpm: 108, lw: 'triangle', lv: 0.07, bw: 'sine', bv: 0.08,
+    lead: 'G5 - D5 - | E5 - B4 - | C5 - G4 C5 | D5 - - . | G5 - A5 - | B5 - G5 - | A5 G5 E5 D5 | G5 - - .',
+    bass: 'G2 - D3 - | E2 - B2 - | C3 - G2 - | D3 - A2 - | G2 - D3 - | E3 - B2 - | C3 - D3 - | G2 - - -', drum: 'k.h.h.h.k.h.h.h.' };
+  SONGS.havre = { bpm: 92, lw: 'sine', lv: 0.08, bw: 'triangle', bv: 0.06,
+    lead: 'E5 G5 B5 G5 | A5 - F#5 - | D5 F#5 A5 F#5 | G5 - E5 - | C5 E5 G5 E5 | F#5 - D5 - | B4 D5 F#5 A5 | G5 - - .',
+    bass: 'E3 - B2 - | D3 - A2 - | D3 - A2 - | E3 - B2 - | C3 - G2 - | D3 - A2 - | B2 - F#2 - | E3 - - -', drum: '' };
+  SONGS.ciel.L = parse(SONGS.ciel.lead); SONGS.ciel.B = parse(SONGS.ciel.bass); SONGS.havre.L = parse(SONGS.havre.lead); SONGS.havre.B = parse(SONGS.havre.bass);
+  /* ================= CHAPITRE 3 : personnages, quêtes et fin ================= */
+  function cielHint() {
+    if (!S.medals.k) return 'Le Temple des vents est au sud-ouest des îles. Les courants d\'air te poussent : suis-les !';
+    if (!S.medals.l) return 'Le Jardin suspendu est à l\'est, derrière le vide. Il faut les bottes des vents pour sauter en roulade.';
+    if (!S.medals.m) return 'Le Sanctuaire des étoiles est au sud-est. Saute le vide avec les bottes des vents.';
+    return 'Les 3 étoiles brillent ! La Tour du Néant est au nord, dans les Terres du Néant. Le sort de lumière ouvre le chemin.';
+  }
+  function hint3(id) {
+    var st = S.q[id];
+    if (id === 'ciel') return S.beaten.x ? 'Terminé ! Tu as sauvé les trois royaumes.' : 'Étoiles du ciel : ' + medalCount('klm') + '/3. ' + cielHint();
+    if (st === 2) return 'Terminée !';
+    if (id === 'moutons') return 'Moutons-nuages retrouvés : ' + cnt('mouton') + '/5. Ils flottent un peu partout dans le ciel.';
+    if (id === 'etoiles') return 'Étoiles filantes : ' + cnt('etoile') + '/6. Elles sont tombées sur les îles.';
+    if (id === 'graines') return 'Graines de lumière : ' + cnt('graine') + '/4. Cherche dans les jardins et les ruines.';
+    if (id === 'dragon') return st === 3 ? 'Retourne voir Kael au Havre.' : 'Le dragon des nuages vole au-dessus des ruines, au centre-est des îles.';
+    if (id === 'course3') return 'Parle à Boréas, puis rejoins le juge des vents au nord-est avant la fin du temps.';
+    if (id === 'arene3') return 'Survis aux 3 vagues du gardien céleste, au centre des îles.';
+    if (id === 'echo') return 'Réponds aux 3 énigmes de l\'écho des nuages, au nord-ouest.';
+    return '';
+  }
+  function mark3(id) {
+    var q2 = { selene: 'ciel', nimbus: 'moutons', stella: 'etoiles', lys: 'graines', kael: 'dragon', boreas: 'course3', celeste: 'arene3', echo: 'echo' }[id];
+    if (id === 'pip') return S.beaten.j && !S.ciel ? '!' : '';
+    if (!q2) return null;
+    var s3 = S.q[q2]; if (!s3) return '!'; if (s3 === 2) return '';
+    if (q2 === 'moutons' && cnt('mouton') >= 5) return '?'; if (q2 === 'etoiles' && cnt('etoile') >= 6) return '?'; if (q2 === 'graines' && cnt('graine') >= 4) return '?'; if (q2 === 'dragon' && s3 === 3) return '?';
+    return '';
+  }
+  function talk3(n) {
+    var id = n.id, nm = NPC[id] ? NPC[id].n : '', q = S.q;
+    if (id === 'pip') {
+      if (area === 'v') { dlg(nm, 'On redescend ? Mon ballon est prêt !', [{ l: 'Port de Givre', f: function () { sfx('door'); warp('n', 1, 3, 8.5, 7.5); say('Port de Givre', 2.5); } }, { l: 'Royaume d\'Aube', f: function () { sfx('door'); warp('o', 3, 2, 7.5, 7.5); say('Royaume d\'Aube', 2.5); } }, { l: 'Je reste', f: function () { } }]); return true; }
+      if (!S.beaten.j) { dlg(nm, 'Salut ! Je suis Pip, aéronaute. Mon ballon peut monter jusqu\'aux nuages... mais le froid de la reine des glaces gèle mes cordages. Reviens quand elle sera vaincue !'); return true; }
+      dlg(nm, (S.ciel ? 'On remonte au ciel ?' : 'La reine est libérée ! Maintenant, je peux voler jusqu\'aux Îles du ciel, là où se dresse la Tour du Néant. Tu montes ?'), [{ l: 'On s\'envole !', f: function () { sfx('door'); S.ciel = 1; warp('v', 1, 3, 2.6, 6.5); say('Havre des nuages, Îles du ciel', 3); } }, { l: 'Plus tard', f: function () { } }]); return true;
+    }
+    if (id === 'selene') {
+      if (!q.ciel) { q.ciel = 1; dlg(nm, 'Je t\'attendais, héros des deux royaumes. Je suis Séléné, l\'oracle du ciel.|Noctis, le vrai, se cache au sommet de la Tour du Néant, au nord. Sa magie d\'ombre ronge nos îles.|Pour ouvrir la tour, il faut les 3 étoiles du ciel, gardées dans le Temple des vents, le Jardin suspendu et le Sanctuaire des étoiles.|' + cielHint()); return true; }
+      if (S.beaten.x) { dlg(nm, 'Le ciel est redevenu bleu. Tu es une légende, ' + S.name + ' !'); return true; }
+      dlg(nm, cielHint() + '|Approche, je soigne tes blessures.'); S.hp = ST().maxhp; S.mp = ST().maxmp; return true;
+    }
+    if (id === 'orion') { openShop(); return true; }
+    if (id === 'vulcain') { openForge(); FORGE.msg = 'Vulcain : Ici, le métal est forgé à la chaleur des étoiles !'; return true; }
+    if (id === 'nimbus') {
+      if (q.moutons === 2) { dlg(nm, 'Mes moutons broutent les nuages en paix. Merci !'); return true; }
+      if (cnt('mouton') >= 5) { q.moutons = 2; dlg(nm, 'Les 5 moutons-nuages ! Bêêê ! Prends ce casque tout doux, mais solide comme la pierre.'); giveItem(makeItem('casque', 8, 3)); sfx('chest'); return true; }
+      q.moutons = 1; dlg(nm, 'Mes 5 moutons-nuages se sont envolés avec le vent ! Ils flottent quelque part dans les îles. Ramène-les-moi ! (' + cnt('mouton') + '/5)'); return true;
+    }
+    if (id === 'stella') {
+      if (q.etoiles === 2) { dlg(nm, 'Mon télescope n\'a jamais vu aussi clair !'); return true; }
+      if (cnt('etoile') >= 6) { q.etoiles = 2; S.hearts += 2; dlg(nm, 'Les 6 étoiles filantes ! Elles brillent encore... Je te donne leur pouvoir : 2 cœurs de vie en plus ! Et cette amulette.'); giveItem(makeItem('amulette', 9, 3)); S.hp = ST().maxhp; sfx('chest'); return true; }
+      q.etoiles = 1; dlg(nm, 'Six étoiles filantes sont tombées sur nos îles cette nuit ! Trouve-les toutes, s\'il te plaît. (' + cnt('etoile') + '/6)'); return true;
+    }
+    if (id === 'lys') {
+      if (q.graines === 2) { dlg(nm, 'Mon jardin de lumière a fleuri, regarde !'); return true; }
+      if (cnt('graine') >= 4) { q.graines = 2; S.potions += 5; dlg(nm, 'Les 4 graines de lumière ! Elles vont faire fleurir mon jardin. Prends ces 5 potions et ces bottes.'); giveItem(makeItem('bottes', 9, 3)); sfx('chest'); return true; }
+      q.graines = 1; dlg(nm, 'J\'ai perdu mes 4 graines de lumière dans les jardins et les ruines du ciel. Tu m\'aides à les retrouver ? (' + cnt('graine') + '/4)'); return true;
+    }
+    if (id === 'kael') {
+      if (q.dragon === 2) { dlg(nm, 'Le ciel est plus sûr grâce à toi, chevalier !'); return true; }
+      if (q.dragon === 3) { q.dragon = 2; dlg(nm, 'Tu as vaincu le dragon des nuages ! Tu es digne de mon épée. Prends-la, elle a été forgée dans un éclair.'); giveItem(makeItem('epee', 9, 3)); sfx('chest'); return true; }
+      q.dragon = 1; dlg(nm, 'Un dragon des nuages attaque les voyageurs au-dessus des ruines, au centre-est des îles. Il fonce très vite ! Roule pour l\'esquiver et frappe quand il est étourdi.'); return true;
+    }
+    if (id === 'boreas') {
+      if (q.course3 === 2) { dlg(nm, 'Tu voles plus vite que le vent, petit !'); return true; }
+      q.course3 = 1; dlg(nm, 'Une course dans le ciel ! Rejoins le juge des vents, au nord-est, en moins de 35 secondes. Les courants d\'air peuvent t\'aider... ou te ralentir !', [{ l: 'C\'est parti !', f: function () { S.race = 35; S.raceTo = 'arrivee3'; say('GO ! 35 secondes !', 2); } }, { l: 'Plus tard', f: function () { } }]); return true;
+    }
+    if (id === 'arrivee3') {
+      if (S.race > 0 && S.raceTo === 'arrivee3') { S.race = 0; q.course3 = 2; dlg(nm, 'Incroyable ! Le vent lui-même est jaloux. Voici ta récompense : 300 pièces d\'or et une armure légère.'); S.gold += 300; giveItem(makeItem('armure', 8, 3)); sfx('chest'); return true; }
+      dlg(nm, 'Je suis le juge des vents. Boréas t\'attend au centre des îles pour la course.'); return true;
+    }
+    if (id === 'celeste') {
+      if (q.arene3 === 2) { dlg(nm, 'Le ciel salue son champion !'); return true; }
+      dlg(nm, 'Je suis le gardien céleste. Survis à mes 3 vagues de créatures du ciel et tu recevras l\'armure des étoiles !', [{ l: 'Au combat !', f: function () { q.arene3 = 1; S.arena = 1; S.arenaN = 2; arenaWave(); } }, { l: 'Pas encore', f: function () { } }]); return true;
+    }
+    if (id === 'echo') { if (q.echo === 2) { dlg(nm, '...sage... sage... sage...'); return true; } q.echo = 1; riddle(0, RIDDLES3, 'echo'); return true; }
+    return false;
+  }
+  function finalDlg() {
+    dlg('Noctis', 'Impossible... Battu par un enfant...|(Noctis se dissout dans un nuage d\'ombre. La Tour du Néant tremble, puis le ciel devient tout bleu.)|Séléné : ' + S.name + ' ! Tu as réussi ! Le Néant a disparu pour toujours. Les trois royaumes sont libres !|Elio, Sven, Pip et tous tes amis t\'attendent pour une grande fête au village d\'Aube !', [{ l: 'Voir le générique', f: function () { G.scene = 'credits'; G.credT = 0; setMusic('titre'); } }]);
+  }
+  function drawCredits(c) {
+    var tt = G.credT || 0, i;
+    c.fillStyle = '#0b1030'; c.fillRect(0, 0, VW, VH);
+    for (i = 0; i < 60; i++) { var sx = (i * 137) % VW, sy = (i * 83 + tt * 20 * (1 + i % 3)) % VH; c.fillStyle = 'rgba(255,255,255,' + (0.3 + (i % 4) * 0.15) + ')'; c.fillRect(sx, sy, 2, 2); }
+    var L = ['LA QUÊTE DE CÉD', '', 'FIN', '', 'Héros : ' + S.name, 'Niveau ' + S.lvl, 'Temps de jeu : ' + fmtTime(S.time), 'Monstres battus : ' + S.kills, 'Poissons différents : ' + nFish() + '/10', 'Bestiaire : ' + bestCount() + ' espèces', 'Cœurs : ' + (3 + S.hearts), '', 'Une aventure créée par Papa', 'pour Cédric', '', 'Merci d\'avoir joué !', '', 'Tu peux continuer à explorer', 'et finir toutes les quêtes.'];
+    var y0 = Math.max(VH - L.length * 32 - 40, VH - tt * 45);
+    for (i = 0; i < L.length; i++) { if (y0 + i * 32 < 30) continue; txt(c, L[i], VW / 2, y0 + i * 32, i === 0 ? 30 : i === 2 ? 24 : 18, i < 3 ? '#ffd23f' : '#fff'); }
+    if (tt > 4) txt(c, 'Touche l\'écran pour continuer', VW / 2, VH - 20, 13, 'rgba(255,255,255,' + (0.5 + Math.sin(tt * 3) * 0.3) + ')');
+  }
+  function endCredits() { G.scene = 'play'; S.fin = 1; save(); warp('o', 3, 2, 7.5, 7.5); say('Le Royaume d\'Aube fête son héros !', 4); }
   /* ================= BOUCLE DE JEU ================= */
   var stick = null, held = {}, CTRL = [];
   function warp(a, sx, sy, x, y) { area = a; S.area = a; S.sx = sx; S.sy = sy; P.x = x * TS; P.y = y * TS; shots = []; if (lili) { lili.x = P.x; lili.y = P.y + 20; } loadScreen(); G.scene = 'play'; }
@@ -1503,10 +1792,11 @@
     else if (it.t === 'minerai' || it.t === 'cuir' || it.t === 'cristal') { if (it.id) S.got[it.id] = true; S.mats[it.t]++; addFx(it.x, it.y - 20, '+1 ' + it.t, '#ffd23f'); sfx('pick'); save(); }
     else if (it.t === 'equip') { giveItem(it.it); addFx(it.x, it.y - 20, it.it.n, RCOL[it.it.r], true); sfx('chest'); save(); }
     else if (it.t === 'renardeau') { S.got[it.id] = true; S.fox = true; fox = { x: P.x, y: P.y + 30, cd: 1 }; sfx('chest'); say('Un renardeau ! Il te suit partout et t\'aide à combattre.', 4); save(); }
-    else { S.got[it.id] = true; sfx('chest'); say(it.t === 'champi' ? 'Un champignon doré ! (' + cnt('champi') + '/6)' : it.t === 'aurore' ? 'Un flocon d\'aurore ! (' + cnt('aurore') + '/5)' : 'Une lettre perdue ! (' + cnt('lettre') + '/4)', 3); save(); }
+    else { S.got[it.id] = true; sfx('chest'); say(it.t === 'champi' ? 'Un champignon doré ! (' + cnt('champi') + '/6)' : it.t === 'aurore' ? 'Un flocon d\'aurore ! (' + cnt('aurore') + '/5)' : it.t === 'mouton' ? 'Un mouton-nuage ! Bêêê ! (' + cnt('mouton') + '/5)' : it.t === 'etoile' ? 'Une étoile filante ! (' + cnt('etoile') + '/6)' : it.t === 'graine' ? 'Une graine de lumière ! (' + cnt('graine') + '/4)' : 'Une lettre perdue ! (' + cnt('lettre') + '/4)', 3); save(); }
   }
   function update(dt) {
     t += dt; S.time += dt;
+    if (G.scene === 'credits') { G.credT = (G.credT || 0) + dt; return; }
     if (banner) { banner.t -= dt; if (banner.t <= 0) banner = null; }
     for (var i = fx.length - 1; i >= 0; i--) { fx[i].t -= dt * (fx[i].boom ? 2.5 : 1); fx[i].y -= dt * (fx[i].boom || fx[i].ring ? 0 : 30); if (fx[i].t <= 0) fx.splice(i, 1); }
     if (fadeT > 0) fadeT -= dt;
@@ -1517,6 +1807,7 @@
     if (S.hp > st.maxhp) S.hp = st.maxhp;
     S.mp = Math.min(st.maxmp, S.mp + dt * 0.8);
     ['inv', 'atkcd', 'atkT', 'roll', 'rollcd', 'toolcd', 'spellcd', 'msgcd', 'par'].forEach(function (k) { if (P[k] > 0) P[k] -= dt; });
+    if (S.lightT > 0) { S.lightT -= dt; if (S.lightT <= 0) { cache = null; var lp = tileAt(Math.floor(P.x / TS), Math.floor(P.y / TS)); if (lp === 'b') { say('Le pont de lumière disparaît !', 2); } } else if (Math.floor(S.lightT * 4) !== Math.floor((S.lightT + dt) * 4)) cache = null; }
     if (S.race > 0) { S.race -= dt; if (S.race <= 0) { S.race = 0; say('Trop lent ! Retourne voir Flèche pour réessayer.', 3); } }
     var mx = 0, my = 0;
     if (stick) { var dx = stick.x - stick.bx, dy = stick.y - stick.by, l = hyp(dx, dy); if (l > 8) { var k2 = Math.min(1, l / 50); mx = dx / l * k2; my = dy / l * k2; } }
@@ -1530,6 +1821,7 @@
     if (P.slide) { mx = P.slide[0]; my = P.slide[1]; P.f = mx > 0 ? 'r' : mx < 0 ? 'l' : my > 0 ? 'd' : 'u'; }
     var h = 13, sp = 175 * st.spd, vx = mx * sp, vy = my * sp;
     if (P.slide) { vx = P.slide[0] * 300; vy = P.slide[1] * 300; }
+    var wt = tileAt(Math.floor(P.x / TS), Math.floor(P.y / TS)); if (P.roll <= 0 && (wt === '>' || wt === '<' || wt === '^' || wt === '~')) { vx += wt === '>' ? 170 : wt === '<' ? -170 : 0; vy += wt === '^' ? -170 : wt === '~' ? 170 : 0; }
     var ox0 = P.x, oy0 = P.y;
     if (P.pull) { var pdx = P.pull.x - P.x, pdy = P.pull.y - P.y, pl = hyp(pdx, pdy); if (pl < 10) { P.x = P.pull.x; P.y = P.pull.y; P.pull = null; } else { P.x += pdx / pl * Math.min(pl, 660 * dt); P.y += pdy / pl * Math.min(pl, 660 * dt); } vx = 0; vy = 0; mx = 0; my = 0; }
     if (P.roll > 0) { vx = P.rvx; vy = P.rvy; }
@@ -1544,8 +1836,8 @@
     P.x = clamp(P.x, h, VW - h); P.y = clamp(P.y, h, ROWS * TS - h);
     if (P.slide && Math.abs(P.x - ox0) + Math.abs(P.y - oy0) < 0.5) P.slide = null;
     var ptx = Math.floor(P.x / TS), pty = Math.floor(P.y / TS), here = tileAt(ptx, pty);
-    if (here !== 'I' && here !== 'W' && here !== 'V' && here !== 'l' && !P.pull) { P.sfx2 = P.x; P.sfy2 = P.y; }
-    if ((here === 'W' || here === 'V' || here === 'l') && !P.pull) { sfx(here === 'W' ? 'splash' : 'hurt'); hurtMe(Math.round(st.maxhp * 0.1), P.x, P.y); P.x = P.sfx2 || 7.5 * TS; P.y = P.sfy2 || 8 * TS; P.inv = 1; say(here === 'V' ? 'Tu es tombé dans le vide !' : here === 'l' ? 'Aïe ! La lave brûle !' : 'Plouf ! La glace a fondu.', 2); }
+    if (here !== 'I' && here !== 'W' && here !== 'V' && here !== 'l' && here !== 'b' && !P.pull && P.roll <= 0) { P.sfx2 = P.x; P.sfy2 = P.y; }
+    if ((here === 'W' || here === 'V' || here === 'l' || (here === 'b' && !(S.lightT > 0))) && !P.pull && !(P.roll > 0 && S.tools.vent)) { sfx(here === 'W' ? 'splash' : 'hurt'); hurtMe(Math.round(st.maxhp * 0.1), P.x, P.y); P.x = P.sfx2 || 7.5 * TS; P.y = P.sfy2 || 8 * TS; P.inv = 1; say(here === 'V' ? 'Tu es tombé dans le vide !' : here === 'l' ? 'Aïe ! La lave brûle !' : 'Plouf ! La glace a fondu.', 2); }
     var dch = DIG.indexOf(here);
     if (dch >= 0 && (mx || my)) { var dd = DLET.charAt(dch); S.rsp = { area: dd, sx: 1, sy: 2, x: 7.5, y: 8.5 }; warp(dd, 1, 2, 7.5, 8.5); say(DUN[dd].n, 2.5); return; }
     if (here === 'Y' && (mx || my)) { var cv2 = -1, fl = FEAT[key] || []; for (var j = 0; j < fl.length; j++) if (fl[j].t === 'cave') cv2 = fl[j].to; S.ret = { a: area, sx: S.sx, sy: S.sy, x: P.x / TS, y: P.y / TS + 0.9 }; warp('s', cv2, 0, 8, 8.5); return; }
@@ -1628,6 +1920,8 @@
     else if (f.t === 'plante') { for (var p2 = 0; p2 < 5; p2++) { var pa = p2 * TAU / 5 + t; circle(c, x + Math.cos(pa) * 12, y + Math.sin(pa) * 12, 8, '#e57373'); } circle(c, x, y, 12, fc); circle(c, x, y + 2, 5, '#3e2723'); }
     else if (f.t === 'araignee') { c.strokeStyle = '#3e2723'; c.lineWidth = 2; for (var l2 = 0; l2 < 4; l2++) { c.beginPath(); c.moveTo(x - 18, y - 8 + l2 * 6); c.lineTo(x + 18, y - 8 + l2 * 6 + wob); c.stroke(); } circle(c, x, y, r * 0.8, fc); circle(c, x - 4, y - 4, 2, '#e53935'); circle(c, x + 4, y - 4, 2, '#e53935'); }
     else if (lk === 'fantome' || f.t === 'spectre') { c.globalAlpha = 0.75; c.fillStyle = fc; c.beginPath(); c.arc(x, y - 4, r, PI, 0); c.lineTo(x + r, y + r); c.lineTo(x + r / 2, y + r * 0.6); c.lineTo(x, y + r); c.lineTo(x - r / 2, y + r * 0.6); c.lineTo(x - r, y + r); c.fill(); c.globalAlpha = 1; circle(c, x - r / 3, y - 5, r / 5, '#311b92'); circle(c, x + r / 3, y - 5, r / 5, '#311b92'); }
+    else if (f.t === 'oeil') { circle(c, x, y + wob, r, fc); circle(c, x, y + wob, r * 0.55, '#e040fb'); circle(c, x + (P.x - x) / 80, y + wob + (P.y - y) / 80, r * 0.25, '#111'); c.strokeStyle = '#7b1fa2'; c.lineWidth = 2; c.beginPath(); c.arc(x, y + wob, r, 0, TAU); c.stroke(); }
+    else if (f.t === 'chevalier') { c.fillStyle = fc; rr(c, x - 12, y - 4, 24, 22, 4); c.fill(); circle(c, x, y - 12, 11, '#546e7a'); c.fillStyle = '#e040fb'; c.fillRect(x - 7, y - 14, 14, 3); c.strokeStyle = '#cfd8dc'; c.lineWidth = 3; var sd2 = P.x > x ? 1 : -1; c.beginPath(); c.moveTo(x + sd2 * 14, y + 6); c.lineTo(x + sd2 * 26, y - 16); c.stroke(); }
     else if (lk === 'golemp') { c.fillStyle = fc; rr(c, x - r, y - r, r * 2, r * 2, 6); c.fill(); circle(c, x - 6, y - 4, 3, '#ffca28'); circle(c, x + 6, y - 4, 3, '#ffca28'); }
     if (f.elite) { c.fillStyle = '#ffd23f'; c.beginPath(); c.moveTo(x - 12, y - r - 6); c.lineTo(x - 12, y - r - 18); c.lineTo(x - 4, y - r - 10); c.lineTo(x, y - r - 20); c.lineTo(x + 4, y - r - 10); c.lineTo(x + 12, y - r - 18); c.lineTo(x + 12, y - r - 6); c.fill(); }
     if (f.burn > 0) circle(c, x + rnd(-6, 6), y - r, 5, '#ff9800');
@@ -1644,6 +1938,14 @@
     else if (id === 'wyverne') { var gnd = b.st === 'ground'; if (!gnd) { c.globalAlpha = 0.25; circle(c, x, y + 56, r * 0.8, '#000'); c.globalAlpha = 1; } var yy2 = gnd ? y : y - 10, flap = Math.sin(t * (gnd ? 2 : 10)) * 22; c.fillStyle = gnd ? '#90caf9' : col; c.beginPath(); c.moveTo(x - 80, yy2 - 10 + flap); c.lineTo(x - 10, yy2); c.lineTo(x - 30, yy2 + 20); c.moveTo(x + 80, yy2 - 10 + flap); c.lineTo(x + 10, yy2); c.lineTo(x + 30, yy2 + 20); c.fill(); circle(c, x, yy2, r * 0.75, col); circle(c, x, yy2 - r * 0.8, r * 0.45, col); circle(c, x - 6, yy2 - r * 0.9, 3, '#e53935'); circle(c, x + 6, yy2 - r * 0.9, 3, '#e53935'); if (gnd) txt(c, '★ ★', x, yy2 - r - 20, 14, '#ffd23f'); }
     else if (id === 'kraken') { if (b.st === 'sub') { c.globalAlpha = 0.35; circle(c, x, y, r + Math.sin(t * 3) * 4, '#006064'); c.globalAlpha = 1; for (var bb = 0; bb < 4; bb++) circle(c, x + Math.cos(t * 2 + bb * 1.6) * 30, y + Math.sin(t * 2 + bb * 1.6) * 16, 5, 'rgba(255,255,255,0.6)'); } else { circle(c, x, y, r, col); circle(c, x - 14, y - 6, 9, '#fff'); circle(c, x + 14, y - 6, 9, '#fff'); circle(c, x - 14, y - 4, 4, '#111'); circle(c, x + 14, y - 4, 4, '#111'); c.strokeStyle = col; c.lineWidth = 9; for (var tk = 0; tk < 5; tk++) { c.beginPath(); c.moveTo(x - 30 + tk * 15, y + r - 8); c.quadraticCurveTo(x - 30 + tk * 15 + Math.sin(t * 4 + tk) * 14, y + r + 20, x - 30 + tk * 15, y + r + 40); c.stroke(); } } }
     else if (id === 'hydre') { for (var hd2 = -1; hd2 <= 1; hd2++) { var hx2 = x + hd2 * 60, hy2 = y - 26 + Math.sin(t * 3 + hd2) * 8; c.strokeStyle = b.frz > 0 ? '#81d4fa' : col; c.lineWidth = 16; c.beginPath(); c.moveTo(x + hd2 * 20, y + 20); c.quadraticCurveTo(x + hd2 * 50, y, hx2, hy2); c.stroke(); circle(c, hx2, hy2, 18, b.frz > 0 ? '#b3e5fc' : col); circle(c, hx2 - 6, hy2 - 4, 3, '#ffeb3b'); circle(c, hx2 + 6, hy2 - 4, 3, '#ffeb3b'); } circle(c, x, y + 26, r * 0.8, b.frz > 0 ? '#81d4fa' : col); }
+    else if (id === 'vents') { var tir = b.st === 'tired'; c.globalAlpha = 0.5; for (var vw = 0; vw < 3; vw++) { c.strokeStyle = '#e1f5fe'; c.lineWidth = 3; c.beginPath(); c.arc(x, y + 10, r + 8 + vw * 8, t * (3 + vw) , t * (3 + vw) + 2); c.stroke(); } c.globalAlpha = 1; circle(c, x, y, r, tir ? '#b0bec5' : col); circle(c, x - 12, y - 8, 6, '#fff'); circle(c, x + 12, y - 8, 6, '#fff'); circle(c, x - 12, y - 8, 3, '#1565c0'); circle(c, x + 12, y - 8, 3, '#1565c0'); c.fillStyle = '#e1f5fe'; c.beginPath(); c.moveTo(x - r, y - 4); c.lineTo(x - r - 26, y - 20 + Math.sin(t * 10) * 8); c.lineTo(x - r + 4, y + 10); c.fill(); c.beginPath(); c.moveTo(x + r, y - 4); c.lineTo(x + r + 26, y - 20 + Math.sin(t * 10) * 8); c.lineTo(x + r - 4, y + 10); c.fill(); if (tir) txt(c, '★ ★', x, y - r - 12, 14, '#ffd23f'); }
+    else if (id === 'fleur') { c.fillStyle = '#33691e'; c.fillRect(x - 8, y + 10, 16, r + 10); var op4 = b.st === 'open'; for (var pt = 0; pt < 6; pt++) { var pa3 = pt * TAU / 6 + t * 0.5; circle(c, x + Math.cos(pa3) * (op4 ? r * 0.9 : r * 0.45), y + Math.sin(pa3) * (op4 ? r * 0.9 : r * 0.45), r * 0.5, op4 ? '#ce93d8' : col); } circle(c, x, y, r * 0.45, op4 ? '#fff59d' : '#4a148c'); circle(c, x - 7, y - 4, 3, op4 ? '#111' : '#e040fb'); circle(c, x + 7, y - 4, 3, op4 ? '#111' : '#e040fb'); }
+    else if (id === 'colosse') { c.fillStyle = col; rr(c, x - r, y - r, r * 2, r * 2, 10); c.fill(); if (ph === 0 && b.st !== 'core') { c.strokeStyle = '#c5cae9'; c.lineWidth = 5; rr(c, x - r - 4, y - r - 4, r * 2 + 8, r * 2 + 8, 12); c.stroke(); } circle(c, x, y - 6, 12, b.st === 'core' || b.st === 'rest' ? '#fff59d' : '#283593'); for (var st5 = 0; st5 < 5; st5++) { var sa = st5 * TAU / 5 + t; circle(c, x + Math.cos(sa) * r * 0.7, y + Math.sin(sa) * r * 0.7, 3, '#fff59d'); }
+      if (ph === 1 && b.st === 'laser') for (var lz = 0; lz < 4; lz++) { var la3 = b.la + lz * PI / 2; c.strokeStyle = 'rgba(255,82,82,0.85)'; c.lineWidth = 10; c.beginPath(); c.moveTo(x, y); c.lineTo(x + Math.cos(la3) * 300, y + Math.sin(la3) * 300); c.stroke(); c.strokeStyle = '#fff'; c.lineWidth = 3; c.stroke(); } }
+    else if (id === 'neant') { c.globalAlpha = 0.9; c.fillStyle = col; c.beginPath(); c.moveTo(x - 26, y + 30); c.lineTo(x, y - 30); c.lineTo(x + 26, y + 30); c.fill(); c.globalAlpha = 1; circle(c, x, y - 24, 15, '#1a0f24'); circle(c, x - 5, y - 26, 3, '#e040fb'); circle(c, x + 5, y - 26, 3, '#e040fb'); c.fillStyle = '#ffd54f'; c.beginPath(); c.moveTo(x - 14, y - 36); c.lineTo(x - 10, y - 50); c.lineTo(x - 4, y - 40); c.lineTo(x, y - 54); c.lineTo(x + 4, y - 40); c.lineTo(x + 10, y - 50); c.lineTo(x + 14, y - 36); c.fill();
+      c.strokeStyle = b.st === 'tele' ? '#ff5252' : '#b388ff'; c.lineWidth = 3; c.beginPath(); c.arc(x, y, r + 6 + Math.sin(t * 4) * 3, 0, TAU); c.stroke();
+      if (ph === 1 && b.orbs) for (var oi2 = 0; oi2 < 3; oi2++) if (b.orbs[oi2]) { var op5 = orbPos(oi2); circle(c, op5.x, op5.y, 14, '#4a148c'); circle(c, op5.x, op5.y, 7, '#e040fb'); }
+      if (b.st === 'open' || b.st === 'cast' || b.lit > 0) txt(c, '★ ★', x, y - 62, 14, '#ffd23f'); }
     else if (id === 'golem') { if (b.st === 'roll') { c.save(); c.translate(x, y); c.rotate(t * 10); circle(c, 0, 0, r, col); c.fillStyle = '#616161'; c.fillRect(-r, -4, r * 2, 8); c.restore(); } else { c.fillStyle = col; rr(c, x - r, y - r, r * 2, r * 2, 14); c.fill(); c.fillStyle = '#616161'; rr(c, x - r - 18, y - 14, 18, 40, 6); c.fill(); rr(c, x + r, y - 14, 18, 40, 6); c.fill(); circle(c, x, y + 4, 12, b.st === 'core' || b.st === 'dizzy' ? '#ff5252' : '#455a64'); circle(c, x - 14, y - 14, 5, '#ffca28'); circle(c, x + 14, y - 14, 5, '#ffca28'); if (ph === 0) { c.fillStyle = '#333'; c.fillRect(x - 40, y - r - 20, 80, 6); c.fillStyle = '#bdbdbd'; c.fillRect(x - 40, y - r - 20, 80 * b.armor / b.armax, 6); } } }
     else { var robe = id === 'sorciere' ? (b.frz > 0 ? '#81d4fa' : col) : id === 'reine' ? (b.shield > 0 && ph === 1 ? '#81d4fa' : '#e1f5fe') : col; c.fillStyle = robe; c.beginPath(); c.moveTo(x - 26, y + 26); c.lineTo(x, y - 20); c.lineTo(x + 26, y + 26); c.fill(); circle(c, x, y - 14, 13, id === 'noctis' ? '#b0bec5' : '#c5e1a5'); c.fillStyle = robe; c.beginPath(); c.moveTo(x - 18, y - 22); c.lineTo(x, y - 60); c.lineTo(x + 18, y - 22); c.fill(); circle(c, x - 5, y - 14, 3, '#e53935'); circle(c, x + 5, y - 14, 3, '#e53935');
       if (id === 'reine') { c.fillStyle = '#4fc3f7'; c.beginPath(); c.moveTo(x - 14, y - 26); c.lineTo(x - 9, y - 42); c.lineTo(x, y - 30); c.lineTo(x + 9, y - 42); c.lineTo(x + 14, y - 26); c.fill(); if (ph === 1 && b.shield > 0) { c.strokeStyle = 'rgba(129,212,250,0.8)'; c.lineWidth = 4; c.beginPath(); c.arc(x, y, 44, 0, TAU); c.stroke(); } }
@@ -1698,7 +2000,7 @@
     drawPlayer(c);
     if (P.fish) { var fv = faceVec(), bx2 = P.x + fv[0] * 60, by2 = P.y + fv[1] * 60 + Math.sin(t * 3) * 2; c.strokeStyle = '#eceff1'; c.lineWidth = 1.5; c.beginPath(); c.moveTo(P.x + fv[0] * 16, P.y - 10); c.lineTo(bx2, by2); c.stroke(); circle(c, bx2, by2 + (P.fish.bite > 0 ? 4 : 0), 5, '#e53935'); circle(c, bx2, by2 - 3 + (P.fish.bite > 0 ? 4 : 0), 3, '#fff'); if (P.fish.bite > 0) { circle(c, P.x, P.y - 52, 14, '#ffd23f'); txt(c, '!', P.x, P.y - 52, 22, '#1a1a2e'); } }
     for (i = 0; i < fx.length; i++) { var e = fx[i]; if (e.bolt) { c.strokeStyle = '#fff59d'; c.lineWidth = 3; c.beginPath(); c.moveTo(e.bolt[0], e.bolt[1]); for (var bs = 1; bs <= 5; bs++) c.lineTo(e.bolt[0] + (e.bolt[2] - e.bolt[0]) * bs / 5 + (bs < 5 ? rnd(-10, 10) : 0), e.bolt[1] + (e.bolt[3] - e.bolt[1]) * bs / 5 + (bs < 5 ? rnd(-10, 10) : 0)); c.stroke(); continue; } if (e.ring) { c.strokeStyle = 'rgba(255,245,157,' + e.t / 0.3 + ')'; c.lineWidth = 4; c.beginPath(); c.arc(e.x, e.y, e.ring * (1 - e.t / 0.3 * 0.6), 0, TAU); c.stroke(); continue; } if (e.boom) { c.globalAlpha = e.t / 0.4 * 0.7; circle(c, e.x, e.y, 80 * (1.2 - e.t / 0.4 * 0.5), '#ff9800'); c.globalAlpha = 1; } else { c.globalAlpha = Math.min(1, e.t * 2); txt(c, e.s, e.x, e.y, e.big ? 18 : 15, e.col); c.globalAlpha = 1; } }
-    if (dark) { c.fillStyle = boss && boss.id === 'reine' ? 'rgba(225,245,254,0.85)' : 'rgba(0,0,0,0.86)'; c.beginPath(); c.rect(0, 0, VW, ROWS * TS); c.arc(P.x, P.y, dark === 1 ? 150 : dark, 0, TAU, true); c.fill(); }
+    if (dark) { c.fillStyle = boss && boss.id === 'reine' ? 'rgba(225,245,254,0.85)' : 'rgba(0,0,0,0.86)'; c.beginPath(); c.rect(0, 0, VW, ROWS * TS); c.arc(P.x, P.y, (dark === 1 ? 150 : dark) + (S.lightT > 0 ? 140 : 0), 0, TAU, true); c.fill(); }
     if (fadeT > 0) { c.fillStyle = 'rgba(0,0,0,' + (fadeT / 0.25) + ')'; c.fillRect(0, 0, VW, ROWS * TS); }
     if (boss) {
       var bw = 420, bx = (VW - bw) / 2; panel(c, bx - 10, 6, bw + 20, 44, 'rgba(0,0,0,0.6)', 10);
@@ -1727,7 +2029,7 @@
   function ctrlButtons() {
     var W = E.W, H = E.H, n = nearNpc(), ftl = facingTile(), fc = tileAt(ftl.x, ftl.y);
     var al = P.fish ? (P.fish.bite > 0 ? 'TIRE !' : 'Attends...') : n ? 'Parler' : fc === 'C' ? 'Ouvrir' : fc === 'S' ? 'Lire' : (fc === 'W' && S.tools.canne && !boss) ? 'Pêcher' : ({ epee: 'Épée', lance: 'Lance', marteau: 'Marteau' })[weapon()];
-    var tl = S.tool === 'arc' ? 'Arc' : S.tool === 'boom' ? 'Boom.' : S.tool === 'bombe' ? 'Bombe' : S.tool === 'grap' ? 'Grappin' : 'Outil', sl = S.spell === 'feu' ? 'Feu' : S.spell === 'glace' ? 'Glace' : S.spell === 'soin' ? 'Soin' : S.spell === 'eclair' ? 'Éclair' : 'Sort';
+    var tl = S.tool === 'arc' ? 'Arc' : S.tool === 'boom' ? 'Boom.' : S.tool === 'bombe' ? 'Bombe' : S.tool === 'grap' ? 'Grappin' : 'Outil', sl = S.spell === 'feu' ? 'Feu' : S.spell === 'glace' ? 'Glace' : S.spell === 'soin' ? 'Soin' : S.spell === 'eclair' ? 'Éclair' : S.spell === 'lumiere' ? 'Lumière' : 'Sort';
     return [{ k: 'atk', x: W - 92, y: H - 100, r: 58, l: al, col: '#e53935' }, { k: 'roll', x: W - 218, y: H - 62, r: 40, l: 'Roulade', col: '#546e7a' },
       { k: 'tool', x: W - 92, y: H - 238, r: 42, l: tl, col: '#ef6c00' }, { k: 'spell', x: W - 218, y: H - 188, r: 42, l: sl, col: '#5e35b1' },
       { k: 'ctool', x: W - 40, y: H - 290, r: 20, l: '⟳', col: '#ef6c00' }, { k: 'cspell', x: W - 268, y: H - 236, r: 20, l: '⟳', col: '#5e35b1' }];
@@ -1820,7 +2122,7 @@
       var tl = [['arc', 'Arc', 'arc'], ['boom', 'Boom.', 'boom'], ['bombe', 'Bombes', 'bombe'], ['grap', 'Grappin', 'grap']];
       for (i = 0; i < 4; i++) { if (!S.tools[tl[i][2]]) continue; var tb2 = U({ k: 'tool', v: tl[i][0], x: 62 + i * 62, y: 404, w: 59, h: 32, l: tl[i][1] }); btn(c, tb2, S.tool === tl[i][0] ? '#ef6c00' : '#262b40', 11); }
       txt(c, 'Sort :', 14, 462, 14, '#fff', 'left');
-      var sp = [['feu', 'Feu 4'], ['glace', 'Glace 6'], ['soin', 'Soin 10'], ['eclair', 'Éclair 8']];
+      var sp = [['feu', 'Feu 4'], ['glace', 'Glace 6'], ['soin', 'Soin 10'], ['eclair', 'Éclair 8'], ['lumiere', 'Lumière 10']];
       for (i = 0; i < 4; i++) { if (!S.spells[sp[i][0]]) continue; var sb2 = U({ k: 'spell', v: sp[i][0], x: 62 + i * 62, y: 446, w: 59, h: 32, l: sp[i][1] }); btn(c, sb2, S.spell === sp[i][0] ? '#5e35b1' : '#262b40', 11); }
       txt(c, 'Médaillons ' + medalCount('abcd') + '/4' + (S.nord ? '  ·  Aurore ' + medalCount('fghi') + '/4' : '') + (S.tools.lant ? '  ·  Lanterne' : '') + (S.tools.canne ? '  ·  Canne' : '') + (S.fox ? '  ·  Renard' : ''), 14, 500, 12, '#80deea', 'left');
       txt(c, 'Sac (' + S.inv.length + '/24)', 330, 66, 14, '#9fa8da', 'left');
@@ -1854,7 +2156,7 @@
         txt(c, WORLD[wa].n, VW / 2, 58, 15, '#ffd23f');
         for (var yy = 0; yy < gh2; yy++) for (var xx = 0; xx < gw2; xx++) {
           var bm = WB[yy].charAt(xx), vis = S.vis[wa + xx + ',' + yy], px2 = ox + xx * cw, py2 = oy + 12 + yy * ch;
-          c.fillStyle = vis ? { P: '#7cc36b', V: '#ffcc80', F: '#2e7d32', M: '#9e9e9e', C: '#e3cf98', S: '#4e6b45', R: '#b0a690', T: '#e3edf5', N: '#2e5d3a', K: '#b3e5fc', H: '#ffcc80', I: '#cfe8f3', L: '#bf360c' }[bm] : '#22263a'; c.fillRect(px2 + 1, py2 + 1, cw - 2, ch - 2);
+          c.fillStyle = vis ? { P: '#7cc36b', V: '#ffcc80', F: '#2e7d32', M: '#9e9e9e', C: '#e3cf98', S: '#4e6b45', R: '#b0a690', T: '#e3edf5', N: '#2e5d3a', K: '#b3e5fc', H: '#ffcc80', I: '#cfe8f3', L: '#bf360c', A: '#e3eaf7', B: '#ffcc80', E: '#a5d6a7', U: '#d7ccc8', D: '#4a3a5a' }[bm] : '#22263a'; c.fillRect(px2 + 1, py2 + 1, cw - 2, ch - 2);
           if (vis) txt(c, BNAME[bm], px2 + cw / 2, py2 + 14, 10, 'rgba(0,0,0,0.6)');
           var fl = FEAT[wa + xx + ',' + yy] || []; for (var f2 = 0; f2 < fl.length; f2++) if (fl[f2].t === 'ent' && vis) { txt(c, S.beaten[fl[f2].d] ? '✓' : '☗', px2 + cw / 2, py2 + ch / 2 + 6, 22, S.beaten[fl[f2].d] ? '#1b5e20' : '#4a148c'); }
           if ((isOver(area) && xx === S.sx && yy === S.sy) || (area === 's' && S.ret && xx === S.ret.sx && yy === S.ret.sy)) { circle(c, px2 + cw / 2, py2 + ch / 2 + 6, 10, '#e53935'); circle(c, px2 + cw / 2, py2 + ch / 2 + 6, 5, '#fff'); }
@@ -1935,7 +2237,7 @@
     if (G.scene === 'title') drawTitle(c);
     else {
       drawHud(c); drawWorld(c);
-      if (G.scene === 'menu') drawMenu(c); else if (G.scene === 'dlg') drawDlg(c); else if (G.scene === 'shop') drawShop(c); else if (G.scene === 'forge') drawForge(c); else if (G.scene === 'dead') drawDead(c);
+      if (G.scene === 'menu') drawMenu(c); else if (G.scene === 'dlg') drawDlg(c); else if (G.scene === 'shop') drawShop(c); else if (G.scene === 'forge') drawForge(c); else if (G.scene === 'dead') drawDead(c); else if (G.scene === 'credits') drawCredits(c);
     }
     c.restore();
     if (G.scene === 'play') drawCtrl(c);
@@ -1963,6 +2265,7 @@
       else if (b.k === 'mus') { MUS = !MUS; STORE.mus = MUS; saveStore(); applyVol(); }
       return;
     }
+    if (G.scene === 'credits') { if (G.credT > 4) endCredits(); return; }
     if (G.scene === 'dlg') {
       var D = DLG, w = toW(x, y);
       if (D.c < D.pages[D.p].length) { D.c = D.pages[D.p].length; return; }
@@ -2004,7 +2307,7 @@
       held[id] = B[j].k;
       if (B[j].k === 'atk') attack(); else if (B[j].k === 'roll') roll(); else if (B[j].k === 'tool') useTool(); else if (B[j].k === 'spell') castSpell();
       else if (B[j].k === 'ctool') { var tls = []; if (S.tools.arc) tls.push('arc'); if (S.tools.boom) tls.push('boom'); if (S.tools.bombe) tls.push('bombe'); if (S.tools.grap) tls.push('grap'); if (tls.length) S.tool = tls[(tls.indexOf(S.tool) + 1) % tls.length]; }
-      else if (B[j].k === 'cspell') { var sps = []; if (S.spells.feu) sps.push('feu'); if (S.spells.glace) sps.push('glace'); if (S.spells.soin) sps.push('soin'); if (S.spells.eclair) sps.push('eclair'); if (sps.length) S.spell = sps[(sps.indexOf(S.spell) + 1) % sps.length]; }
+      else if (B[j].k === 'cspell') { var sps = []; if (S.spells.feu) sps.push('feu'); if (S.spells.glace) sps.push('glace'); if (S.spells.soin) sps.push('soin'); if (S.spells.eclair) sps.push('eclair'); if (S.spells.lumiere) sps.push('lumiere'); if (sps.length) S.spell = sps[(sps.indexOf(S.spell) + 1) % sps.length]; }
       return;
     }
     if (x < E.W * 0.55 && !stick) stick = { id: id, bx: x, by: y, x: x, y: y };
@@ -2021,7 +2324,7 @@
     var dt = (ts - last) / 1000; last = ts; if (!(dt > 0)) dt = 0.016; if (dt > 0.05) dt = 0.05;
     if (delT > 0) { delT -= dt; if (delT <= 0) delArm = -1; }
     if (G.scene !== 'title') { for (var k in held) if (held[k] === 'atk' && (weapon() !== 'marteau')) { } update(dt); }
-    setMusic(G.scene === 'title' ? 'titre' : (boss && boss.hp > 0 && boss.st !== 'intro') ? 'boss' : area === 'o' ? (S.sx === 3 && S.sy === 2 ? 'village' : 'monde') : area === 'n' ? (S.sx === 1 && S.sy === 3 ? 'givre' : 'nord') : 'donjon');
+    setMusic(G.scene === 'title' ? 'titre' : (boss && boss.hp > 0 && boss.st !== 'intro') ? 'boss' : area === 'o' ? (S.sx === 3 && S.sy === 2 ? 'village' : 'monde') : area === 'n' ? (S.sx === 1 && S.sy === 3 ? 'givre' : 'nord') : area === 'v' ? (S.sx === 1 && S.sy === 3 ? 'havre' : 'ciel') : 'donjon');
     try { musicTick(); } catch (e) { }
     draw(); requestAnimationFrame(frame);
   }
