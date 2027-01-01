@@ -425,10 +425,10 @@
       if (dx === 1) for (y = 4; y <= 6; y++) { m[y][15] = ch; if (m[y][14] === '#') m[y][14] = '_'; }
     }
     var pz = R.puz, solved = S.open[d + ':' + rk];
-    if (pz && pz.t === 'plates') { var bx = [4, 11, 7], pxs = [4, 11, 7], pys = [3, 3, 8]; for (i = 0; i < pz.n; i++) { m[pys[i]][pxs[i]] = 'P'; m[6][bx[i]] = 'N'; } if (pz.n > 2) m[6][7] = 'N'; }
+    if (pz && pz.t === 'plates') { var pxs = [4, 11, 7], pys = [3, 3, 2], nys = [6, 6, 4]; for (i = 0; i < pz.n; i++) { m[pys[i]][pxs[i]] = 'P'; m[nys[i]][pxs[i]] = 'N'; } }
     if (pz && pz.t === 'torches') { m[2][2] = 'F'; m[2][13] = 'F'; m[8][2] = 'F'; m[8][13] = 'F'; }
     if (pz && pz.t === 'eye') m[p === 'pits' ? 5 : 2][p === 'pits' ? 13 : 12] = 'E';
-    if (pz && pz.t === 'crystals') { m[2][4] = '%'; m[2][11] = '%'; m[8][7] = '%'; }
+    if (pz && pz.t === 'crystals') { m[2][4] = '%'; m[2][11] = '%'; m[8][3] = '%'; }
     var chestIt = R.chest || (pz && pz.chest && solved ? pz.chest : null), cp = chestPos(p, m);
     if (chestIt) { m[cp[1]][cp[0]] = 'C'; CHESTS[cp[0] + ',' + cp[1]] = { id: d + rk, it: chestIt }; }
     return m;
@@ -1467,7 +1467,7 @@
       '2,2': { p: 'slide', f: [], chest: 'item:any:6:2' }, '2,1': { p: 'cross', f: ['bandit'], elite: 'golemg', puz: { t: 'kill', chest: 'potion' } }, '1,0': { p: 'boss', boss: 'wyverne' } } };
   DUN.h = { n: 'Temple englouti', tier: 6, ex: ['n', 0, 4, 7.5, 6.6], col: ['#3f6f78', '#3a6870', '#16353a', '#24494f'],
     edges: [['1,2', '0,2', 'o'], ['1,2', '2,2', 'o'], ['1,2', '1,1', 'O'], ['1,1', '0,1', 'L'], ['1,1', '2,1', 'o'], ['1,1', '1,0', 'X']],
-    rooms: { '1,2': { p: 'hall', f: ['crabeg', 'esprit'], puz: { t: 'crystals', opens: [2] } }, '0,2': { p: 'pondC', f: ['crabeg'], chest: 'cle' }, '2,2': { p: 'pillars', f: ['crabeg', 'esprit', 'bandit'], puz: { t: 'kill', chest: 'lanterne' } },
+    rooms: { '1,2': { p: 'hall', f: ['crabeg', 'esprit'], puz: { t: 'plates', n: 3, opens: [2] } }, '0,2': { p: 'pondC', f: ['crabeg'], chest: 'cle' }, '2,2': { p: 'plain', f: ['crabeg', 'esprit', 'bandit'], puz: { t: 'crystals', chest: 'lanterne' } },
       '1,1': { p: 'plain', dark: 1, f: ['esprit', 'esprit', 'crabeg'] }, '0,1': { p: 'gapC', f: ['chauvglace'], elite: 'crabeg', chest: 'grandecle' },
       '2,1': { p: 'pillars', dark: 1, f: ['esprit', 'golemg'], puz: { t: 'kill', chest: 'item:any:6:2' } }, '1,0': { p: 'boss', boss: 'kraken' } } };
   DUN.i = { n: 'Volcan du nord', tier: 7, ex: ['n', 6, 0, 7.5, 4.6], col: ['#5a2e26', '#532a22', '#22100c', '#3a1a14'],
